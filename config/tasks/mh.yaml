@@ -33,6 +33,7 @@ questions:
       boredom and variety, novelty, streaks and gamification (evidence).
   - n: 7
     title: Weekly check-ins and block reviews
+    synthesis: true
     text: |
       evidence on self-monitoring frequency and structured reflection. Which questions should a weekly check-in ask?
 out_of_scope: >-

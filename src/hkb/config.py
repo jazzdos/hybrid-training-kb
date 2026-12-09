@@ -20,6 +20,8 @@ class Question:
     n: int
     title: str
     text: str
+    # The workflow runs a synthesis question after the card's other questions and gives it their drafts.
+    synthesis: bool = False
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,14 @@ def load_spelling() -> Spelling:
     )
 
 
+def _load_question(task_id: str, q: dict[str, Any]) -> Question:
+    n = int(q["n"])
+    synthesis = q.get("synthesis", False)
+    if not isinstance(synthesis, bool):
+        raise ValueError(f"task {task_id} question {n}: synthesis must be true or false")
+    return Question(n, str(q["title"]), str(q["text"]).strip(), synthesis)
+
+
 def load_task(task_id: str) -> TaskCard:
     tid = task_id.upper()
     if tid not in TASK_IDS:
@@ -102,10 +112,7 @@ def load_task(task_id: str) -> TaskCard:
         prefix=str(data["prefix"]),
         title=str(data["title"]),
         export_path=str(data["export_path"]),
-        questions=tuple(
-            Question(int(q["n"]), str(q["title"]), str(q["text"]).strip())
-            for q in data["questions"]
-        ),
+        questions=tuple(_load_question(tid, q) for q in data["questions"]),
         out_of_scope=str(data["out_of_scope"]).strip(),
         context=str(context).strip() if context else None,
     )

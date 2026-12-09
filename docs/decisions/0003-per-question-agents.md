@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-09.
+Accepted, 2026-12-09. The source-mapping question is settled by 0006.
 
 ## Context
 

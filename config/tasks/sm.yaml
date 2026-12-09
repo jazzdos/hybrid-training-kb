@@ -38,6 +38,7 @@ questions:
       - safe progression at home (surface, dropping handles).
   - n: 7
     title: Fitting it into the week
+    synthesis: true
     text: |
       placing carries in a 2-session strength week (finisher, accessory slot or conditioning day). Cover fatigue cost and interaction with the deadlift day.
 out_of_scope: >-

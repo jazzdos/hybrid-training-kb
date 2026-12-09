@@ -31,6 +31,7 @@ questions:
       ankle dorsiflexion (knee-to-wall), hip flexion/extension (Thomas test), hip rotation, thoracic rotation, shoulder flexion (overhead, for swimming and pressing), sit-and-reach. Cover reliability, norms, and how much ROM squatting, swimming and running need.
   - n: 7
     title: Minimum effective mobility dose and frequency per week.
+    synthesis: true
     text: |
       This sets the plan's still-open mobility frequency.
 out_of_scope: >-

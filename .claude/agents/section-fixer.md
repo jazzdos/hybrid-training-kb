@@ -20,6 +20,13 @@ one JSON file per source: `pmid_<pmid>.json`, `doi_<doi with / as _>.json`
 or `url_<hash>.json`, with fields `abstract`, `fulltext` and `page_text`.
 Read it before you change a quote or a number.
 
+## Scratch files
+
+The prompt names your scratch folder. Put every helper script and temporary
+file there, and create the folder if it does not exist. Never write scratch
+files to /tmp, to a session scratchpad or to the repo root: other agents run
+at the same time and share those places.
+
 ## What each FAIL code needs
 
 | Code | Fix |
@@ -43,6 +50,25 @@ second-hand, tag it `[secondary]` and list it under Gaps with
 
 Make the change each reviewer must-fix item asks for. If you are confident
 an item is wrong, leave it and say why in `not_applied`.
+
+In the final round the prompt may also give the reviewer's should-fix
+items. Apply each one a source supports. You may search for and fetch a new
+source; a new finding then follows every rule in
+`.claude/agents/section-researcher.md` (full citation at first use, one
+grade, anchor, log row) and takes the next free finding number in its
+section. If you cannot apply an item, add one Gaps line in the right
+section that names what is missing, and list the item in
+`should_fix_gaps` (not in `not_applied`, which is for must-fix and
+verifier items you did not apply).
+
+In the final round the prompt gives a snapshot path. Before your first
+edit, copy the notes file there with `cp`. In your return, list in
+`changed` every finding ID you changed, added or removed, and every other
+place you changed, for example "Q6 Inferences, Trigger bullet" or
+"Register, formula HV-1".
+
+After the Verify step the prompt may give problems the verifier found.
+Treat them as must-fix items.
 
 Never invent a number, author, year, title, DOI or PMID, and never change a
 quote to something the source does not say.

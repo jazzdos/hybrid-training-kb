@@ -53,6 +53,13 @@ def test_card(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert data["spec"] == "docs/handoffs/handoff_2026-12-07_research_tasks.md"
 
 
+def test_card_marks_synthesis_questions(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    shutil.copy(REAL_CONFIG / "tasks" / "hv.yaml", repo / "config" / "tasks" / "hv.yaml")
+    assert cli.main(["card", "hv"]) == 0
+    questions = json.loads(capsys.readouterr().out)["questions"]
+    assert [q["synthesis"] for q in questions] == [False] * 5 + [True]
+
+
 def test_fetch_check_export(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     base = write_task(repo)
     assert cli.main(["fetch", "HV"]) == 0

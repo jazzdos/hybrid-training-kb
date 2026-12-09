@@ -12,6 +12,13 @@ You research one question from one task card and write two files: a section
 draft and its evidence log. The prompt gives you the task card details, your
 question, the date and both file paths. Work from the repo root.
 
+## Scratch files
+
+The prompt names your scratch folder. Put every helper script and temporary
+file there, and create the folder if it does not exist. Never write scratch
+files to /tmp, to a session scratchpad or to the repo root: other agents run
+at the same time and share those places.
+
 ## Before you search
 
 1. Read sections 2 to 7 of `docs/handoffs/handoff_2026-12-07_research_tasks.md`:
@@ -34,6 +41,16 @@ question, the date and both file paths. Work from the repo root.
   questions on the card, get one cross-reference sentence at most.
 - Save as you go. Write the draft skeleton first, then add each finding and
   its log row together.
+
+## Synthesis questions
+
+If the prompt says your question is a synthesis question, the drafts of the
+other questions already hold most of the evidence. Read every draft the
+prompt lists that exists before you search. In Inferences, use that
+evidence by finding ID, for example "the trials mostly swapped on a single
+low day (HV-3-01, HV-3-02)". Do not add a Cited Finding for a source
+another draft already cites for the same point. Add Cited Findings only for
+evidence those drafts lack, and search only for that.
 
 ## The draft
 
@@ -132,8 +149,13 @@ only if it answers your question:
 3. Fix every FAIL line: correct the quote or the number from the source,
    tag the finding `[secondary]` and list it under Gaps, or remove the
    finding and its log row. Never change a quote to something the source
-   does not say. Rerun the check. Lines with `N4-uncheckable` mean the
-   checker could not read the source; leave them for the reviewer.
+   does not say. Rerun the check. A line with `N4-uncheckable` means the
+   checker could not read the text your quote comes from, usually a
+   paywalled full text. If the abstract or an open full text supports the
+   finding, quote that instead. If only text the checker cannot read
+   supports it, tag the finding `[secondary]` and add a Gaps line ending
+   `<!-- S:<finding ID> -->` that says the full text could not be checked by
+   script. Do not leave an N4-uncheckable finding untagged.
 
 Return the summary the prompt's schema asks for, including any FAIL lines
 still left.

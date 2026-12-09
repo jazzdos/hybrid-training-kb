@@ -65,3 +65,26 @@ def test_researcher_log_example_is_valid(tmp_path: Path) -> None:
     rows, issues = load_rows([tmp_path / "q1.jsonl"], "HV")
     assert issues == [] and len(rows) == 1
     assert rows[0].sources[0].title == MORTON_TITLE
+
+
+@pytest.mark.parametrize("name", ["section-researcher", "section-fixer", "notes-assembler"])
+def test_writers_name_the_scratch_folder(name: str) -> None:
+    assert "scratch folder" in load(name)[1]
+
+
+def test_researcher_handles_uncheckable_and_synthesis() -> None:
+    body = load("section-researcher")[1]
+    assert "leave them for the reviewer" not in body
+    assert "## Synthesis questions" in body
+
+
+def test_fixer_applies_should_fix_and_lists_changes() -> None:
+    body = load("section-fixer")[1]
+    for phrase in ("should-fix", "snapshot", "`changed`"):
+        assert phrase in body, phrase
+
+
+def test_reviewer_has_verify_mode() -> None:
+    body = load("notes-reviewer")[1]
+    assert "## Verify mode" in body
+    assert "VERIFY" in body

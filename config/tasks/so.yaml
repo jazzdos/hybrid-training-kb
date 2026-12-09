@@ -24,6 +24,7 @@ questions:
       conflict between training and partner, family or friend time; time budgeting; combining social and training time.
   - n: 5
     title: Protected social time as a health floor
+    synthesis: true
     text: |
       how to define and schedule it (minimum per week, weekends) and reconcile it with rest days and long sessions.
   - n: 6

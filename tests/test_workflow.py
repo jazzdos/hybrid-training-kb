@@ -12,13 +12,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".claude" / "workflows" / "research-task.js"
 SUBCOMMANDS = {"card", "fetch", "lint", "cite", "numbers", "check", "export"}
-TITLES = ["Research", "Check", "Fix", "Assemble", "Review", "Final fix", "Export"]
+TITLES = ["Research", "Check", "Fix", "Assemble", "Review", "Final fix", "Verify", "Export"]
 
 HARNESS = r"""
 const scenario = JSON.parse(process.argv[2])
 const calls = []
 async function agent(prompt, opts) {
-  calls.push({ label: opts.label, phase: opts.phase, agentType: opts.agentType || null, model: opts.model || null })
+  calls.push({ prompt, label: opts.label, phase: opts.phase, agentType: opts.agentType || null, model: opts.model || null })
   const label = opts.label
   if (label.startsWith('research')) return { question: 1, findings: 3, searches: 9, fail_lines_left: [], gaps: [], summary: 'ok' }
   if (label.startsWith('check') || label.startsWith('recheck')) {
@@ -29,9 +29,10 @@ async function agent(prompt, opts) {
       fail_lines: failing ? ['FAIL lint L1-title: x'] : [], uncheckable_lines: [],
     }
   }
-  if (label.startsWith('fix')) return { fixed: 1, downgraded: 0, removed: 0, fail_lines_left: [], not_applied: label.startsWith('fix:final') ? scenario.not_applied : [], summary: 'ok' }
+  if (label.startsWith('fix')) return { fixed: 1, downgraded: 0, removed: 0, fail_lines_left: [], not_applied: label.startsWith('fix:final') ? scenario.not_applied : [], should_fix_gaps: label === 'fix:final:r1' ? scenario.should_fix_gaps : [], summary: 'ok' }
   if (label === 'assemble') return scenario.assemble_null ? null : { sections_present: [1, 2], sections_missing: [], formula_ids: [], clashes: [], fail_lines_left: [], summary: 'ok' }
-  if (label === 'review') return { must_fix: scenario.must_fix, should_fix: [], uncheckable_confirmed: 0, uncheckable_failed: 0, size_kb: 60, verdict: 'export', summary: 'ok' }
+  if (label === 'review') return { must_fix: scenario.must_fix, should_fix: scenario.should_fix || [], uncheckable_confirmed: 0, uncheckable_failed: 0, size_kb: 60, verdict: 'export', summary: 'ok' }
+  if (label === 'verify') return scenario.verify_null ? null : { problems: scenario.verify_problems || [], confirmed: 1, summary: 'ok' }
   if (label === 'export') return { exported: true, export_path: 'x', note_path: 'y', note_words: 120, message: 'ok' }
   throw new Error('unexpected agent label ' + label)
 }
@@ -50,6 +51,7 @@ const card = {
   questions: [{ n: 1, title: 'A', text: 'a' }, { n: 2, title: 'B', text: 'b' }],
   paths: { notes: 'n.md', log_dir: 'n.log', work_dir: 'n.work', sources_dir: 'cache' },
 }
+for (const n of scenario.synthesis) card.questions.find((q) => q.n === n).synthesis = true
 const args = { card, date: '2026-12-09', ...scenario.args }
 const result = await workflow(agent, parallel, pipeline, phase, log, args, { total: null })
 console.log(JSON.stringify({ calls, result }))
@@ -83,6 +85,11 @@ def run(
     must_fix: list[dict[str, str]] | None = None,
     not_applied: list[str] | None = None,
     assemble_null: bool = False,
+    synthesis: list[int] | None = None,
+    should_fix: list[dict[str, str]] | None = None,
+    verify_problems: list[dict[str, str]] | None = None,
+    should_fix_gaps: list[str] | None = None,
+    verify_null: bool = False,
 ) -> tuple[list[str], dict[str, Any]]:
     script = tmp_path / "harness.mjs"
     script.write_text(wrapped() + HARNESS, encoding="utf-8")
@@ -92,6 +99,11 @@ def run(
         "must_fix": must_fix or [],
         "not_applied": not_applied or [],
         "assemble_null": assemble_null,
+        "synthesis": synthesis or [],
+        "should_fix": should_fix or [],
+        "verify_problems": verify_problems or [],
+        "should_fix_gaps": should_fix_gaps or [],
+        "verify_null": verify_null,
     }
     out = subprocess.run(
         [node(), str(script), json.dumps(scenario)], capture_output=True, text=True
@@ -156,12 +168,13 @@ def test_fix_rounds_are_capped_at_two(tmp_path: Path) -> None:
 def test_must_fix_items_get_a_fix_round(tmp_path: Path) -> None:
     item = {"where": "HV-1-01", "problem": "p", "evidence": "e", "fix": "f"}
     labels, _ = run(tmp_path, must_fix=[item])
-    assert labels[-6:] == [
+    assert labels[-7:] == [
         "assemble",
         "check:final",
         "review",
         "fix:final:r1",
         "recheck:final:r1",
+        "verify",
         "export",
     ]
 
@@ -184,3 +197,115 @@ def test_null_assembler_stops_before_review(tmp_path: Path) -> None:
     labels, data = run(tmp_path, assemble_null=True)
     assert labels[-1] == "assemble"
     assert data["result"]["exported"] is False
+
+
+def prompt_of(data: dict[str, Any], label: str) -> str:
+    prompt: str = next(c["prompt"] for c in data["calls"] if c["label"] == label)
+    return prompt
+
+
+def test_synthesis_questions_run_after_the_others(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, synthesis=[2], failing=["check:q1"])
+    late = labels.index("research:q2")
+    early = [label for label in labels if re.match(r"(research|check|fix|recheck):q1", label)]
+    assert "research:q1" in early and "fix:q1:r1" in early
+    assert all(labels.index(label) < late for label in early)
+    prompt = prompt_of(data, "research:q2")
+    assert "n.work/q1.md" in prompt and "synthesis question" in prompt
+    assert "cross-reference only" not in prompt
+    assert [s["question"] for s in data["result"]["sections"]] == [1, 2]
+
+
+def test_non_synthesis_prompt_keeps_cross_reference_line(tmp_path: Path) -> None:
+    _, data = run(tmp_path, synthesis=[2])
+    assert "cross-reference only" in prompt_of(data, "research:q1")
+
+
+def test_writing_agents_get_scratch_folders(tmp_path: Path) -> None:
+    _, data = run(tmp_path, failing=["check:q2", "check:final"])
+    assert "n.work/tmp/q1/" in prompt_of(data, "research:q1")
+    assert "n.work/tmp/fix-q2/" in prompt_of(data, "fix:q2:r1")
+    assert "n.work/tmp/fix-final/" in prompt_of(data, "fix:final:r1")
+    assert "n.work/tmp/assemble/" in prompt_of(data, "assemble")
+    assert "n.work/tmp/export/" in prompt_of(data, "export")
+    assert "scratch folder" not in prompt_of(data, "check:q1")
+
+
+def test_only_a_synthesis_question_still_stops_after_check(tmp_path: Path) -> None:
+    labels, _ = run(tmp_path, args={"only_questions": [2], "stop_after": "check"}, synthesis=[2])
+    assert labels == ["research:q2", "check:q2"]
+
+
+ITEM = {"where": "HV-1-01", "problem": "p-should", "evidence": "e", "fix": "f"}
+
+
+def test_should_fix_items_alone_trigger_the_final_fix(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, should_fix=[ITEM])
+    assert "fix:final:r1" in labels
+    prompt = prompt_of(data, "fix:final:r1")
+    assert "p-should" in prompt and "notes_before_final_fix.md" in prompt
+    assert "Reviewer should-fix items" in prompt
+    assert "n.work/notes_before_final_fix.md" in prompt
+
+
+def test_section_fix_prompt_has_no_snapshot_line(tmp_path: Path) -> None:
+    _, data = run(tmp_path, failing=["check:q2"], should_fix=[ITEM])
+    assert "notes_before_final_fix" not in prompt_of(data, "fix:q2:r1")
+    assert "should-fix" not in prompt_of(data, "fix:q2:r1")
+
+
+def test_verify_problems_get_one_more_fix_round(tmp_path: Path) -> None:
+    problem = {"where": "HV-1-02", "problem": "p-verify", "evidence": "e", "fix": "f"}
+    labels, data = run(tmp_path, must_fix=[ITEM], verify_problems=[problem])
+    assert labels[-4:] == ["verify", "fix:final:v1", "recheck:final:v1", "export"]
+    calls = {c["label"]: c for c in data["calls"]}
+    assert calls["verify"]["model"] == "opus"
+    assert calls["verify"]["agentType"] == "notes-reviewer"
+    assert calls["verify"]["prompt"].startswith("VERIFY")
+    assert "notes_before_final_fix.md" in calls["verify"]["prompt"]
+    assert calls["fix:final:v1"]["phase"] == "Verify"
+    assert "p-verify" in calls["fix:final:v1"]["prompt"]
+    assert data["result"]["verify_fix"] is not None
+    assert len(data["result"]["fixes"]) == 1
+
+
+def test_no_export_when_the_verify_fix_fails_its_recheck(tmp_path: Path) -> None:
+    problem = {"where": "HV-1-02", "problem": "p-verify", "evidence": "e", "fix": "f"}
+    labels, data = run(
+        tmp_path, must_fix=[ITEM], verify_problems=[problem], failing=["recheck:final:v1"]
+    )
+    assert "export" not in labels
+    assert data["result"]["exported"] is False
+    assert data["result"]["stopped_after"] == "verify"
+    assert data["result"]["fail_lines"]
+
+
+def test_no_verify_without_a_final_fix_round(tmp_path: Path) -> None:
+    labels, data = run(tmp_path)
+    assert "verify" not in labels
+    assert labels[-4:] == ["assemble", "check:final", "review", "export"]
+    assert data["result"]["verify"] is None
+
+
+def test_export_prompt_keeps_gaps_no_wider(tmp_path: Path) -> None:
+    _, data = run(tmp_path)
+    prompt = prompt_of(data, "export")
+    assert "Gaps bullet" in prompt and "without widening it" in prompt
+
+
+def test_null_verifier_stops_before_export(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, must_fix=[ITEM], verify_null=True)
+    assert labels[-1] == "verify" and "export" not in labels
+    assert data["result"]["stopped_after"] == "verify"
+    assert data["result"]["exported"] is False
+
+
+def test_should_fix_gaps_stay_out_of_the_export_list(tmp_path: Path) -> None:
+    gaps = ["HV-1-05: no source", "HV-1-06: no source"]
+    _, data = run(
+        tmp_path, should_fix=[ITEM], should_fix_gaps=gaps, not_applied=["HV-1-01: declined"]
+    )
+    prompt = prompt_of(data, "export")
+    assert "HV-1-01: declined" in prompt
+    assert "HV-1-05" not in prompt and "2 reviewer should-fix item(s)" in prompt
+    assert data["result"]["should_fix_gaps"] == gaps

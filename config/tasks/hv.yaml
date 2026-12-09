@@ -40,6 +40,7 @@ questions:
       definitions (ECSS/ACSM consensus), markers, prevalence in recreational athletes; illness and training ("above the neck" rule and return-to-training guidance).
   - n: 6
     title: Writing the autoregulation rule
+    synthesis: true
     text: |
       - thresholds for "below baseline";
       - how many low days trigger a swap;

@@ -10,10 +10,12 @@ rules win over anything here except the hard rules below.
 ## Status
 
 Design approved and `hkb` tooling built on 2026-12-09
-(`docs/plans/2026-12-09-hkb-tooling.md`). Next: confirm the PubMed
-connector is on for this folder, run the HV smoke test (one question,
-`stop_after: check`), then the HV pilot, then the other 12 tasks in
-batches of three.
+(`docs/plans/2026-12-09-hkb-tooling.md`). The HV smoke test and pilot ran
+on 2026-12-09, and the pilot tuning in
+`docs/plans/2026-12-09-pilot-tuning.md` followed, with synthesis tags on
+HV 6, SM 7, MO 7, SL 7, SO 5 and MH 7. Next: finish HV (verify the final
+fixes, close the should-fix gaps, re-export, commit), then run the other
+12 tasks in batches of three.
 
 ## Hard rules
 
@@ -47,3 +49,5 @@ batches of three.
 - 0003: one research agent per question.
 - 0004: Europe PMC as the single PubMed index; Crossref for DOIs and
   retractions.
+- 0005: an Opus verify step checks the final fixer's changes.
+- 0006: synthesis questions run after the others; no source-mapping stage.

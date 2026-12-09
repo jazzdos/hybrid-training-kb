@@ -14,6 +14,13 @@ the notes path. Read section 6 of
 `docs/handoffs/handoff_2026-12-07_research_tasks.md` (the output format)
 first.
 
+## Scratch files
+
+The prompt names your scratch folder. Put every helper script and temporary
+file there, and create the folder if it does not exist. Never write scratch
+files to /tmp, to a session scratchpad or to the repo root: other agents run
+at the same time and share those places.
+
 1. Write the title and header as spec section 6 shows them:
 
    ```markdown

@@ -1,6 +1,9 @@
+import shutil
 from pathlib import Path
+from typing import Final
 
 import pytest
+import yaml
 
 from hkb.config import TASK_IDS, load_task, task_paths
 from tests.spec import spec_cards
@@ -57,3 +60,31 @@ def test_hv_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_unknown_task() -> None:
     with pytest.raises(ValueError):
         load_task("XX")
+
+
+def test_hv_question_6_is_synthesis() -> None:
+    card = load_task("HV")
+    assert card.questions[5].title == "Writing the autoregulation rule"
+    assert card.questions[5].synthesis is True
+    assert [q.synthesis for q in card.questions[:5]] == [False] * 5
+
+
+# The confirmed synthesis questions (decision 0006); every other question runs in parallel.
+SYNTHESIS: Final = {"HV": (6,), "SM": (7,), "MO": (7,), "SL": (7,), "SO": (5,), "MH": (7,)}
+
+
+@pytest.mark.parametrize("tid", TASK_IDS)
+def test_card_tags_only_the_confirmed_synthesis_questions(tid: str) -> None:
+    tagged = tuple(q.n for q in load_task(tid).questions if q.synthesis)
+    assert tagged == SYNTHESIS.get(tid, ())
+
+
+def test_synthesis_must_be_a_bool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    shutil.copytree(Path(__file__).resolve().parents[1] / "config", tmp_path / "config")
+    card_file = tmp_path / "config" / "tasks" / "hv.yaml"
+    data = yaml.safe_load(card_file.read_text(encoding="utf-8"))
+    data["questions"][5]["synthesis"] = "yes"
+    card_file.write_text(yaml.safe_dump(data), encoding="utf-8")
+    monkeypatch.setenv("HKB_REPO_ROOT", str(tmp_path))
+    with pytest.raises(ValueError, match=r"HV.*question 6"):
+        load_task("HV")

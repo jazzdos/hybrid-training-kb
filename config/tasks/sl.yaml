@@ -39,6 +39,7 @@ questions:
       validity of consumer wrist devices (e.g. Garmin) against polysomnography for total sleep time, timing and stages; the Garmin sleep score; orthosomnia. What can be trusted?
   - n: 7
     title: Setting the "sleep window" health floor
+    synthesis: true
     text: |
       fixed bed and wake times, a consistency target, minimum duration. Define "sleep below personal baseline" for weekly autoregulation (e.g. a duration or regularity threshold), and how it combines with HRV (coordinate with task HV: give the sleep side).
 out_of_scope: >-

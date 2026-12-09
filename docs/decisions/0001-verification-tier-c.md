@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-09.
+Accepted, 2026-12-09. Amended by 0005 (a verify step after the final fix).
 
 ## Context
 

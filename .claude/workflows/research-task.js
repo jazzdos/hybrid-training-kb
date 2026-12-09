@@ -8,7 +8,8 @@ export const meta = {
     { title: 'Fix', detail: 'section-fixer, two rounds at most per draft' },
     { title: 'Assemble', detail: 'join drafts, merge registers, renumber formula IDs' },
     { title: 'Review', detail: 'notes-reviewer, read-only', model: 'opus' },
-    { title: 'Final fix', detail: 'apply must-fix items and recheck' },
+    { title: 'Final fix', detail: 'apply must-fix and should-fix items and recheck' },
+    { title: 'Verify', detail: 'Opus checks what the final fixer changed', model: 'opus' },
     { title: 'Export', detail: 'covering note and hkb export' },
   ],
 }
@@ -20,6 +21,7 @@ const PHASES = {
   assemble: 'Assemble',
   review: 'Review',
   finalFix: 'Final fix',
+  verify: 'Verify',
   export: 'Export',
 }
 const STOPS = ['research', 'check', 'assemble', 'review', 'export']
@@ -65,7 +67,7 @@ const CHECK_SCHEMA = {
 }
 const FIX_SCHEMA = {
   type: 'object',
-  properties: { fixed: INT, downgraded: INT, removed: INT, fail_lines_left: LINES, not_applied: LINES, summary: STR },
+  properties: { fixed: INT, downgraded: INT, removed: INT, fail_lines_left: LINES, not_applied: LINES, should_fix_gaps: LINES, changed: LINES, summary: STR },
   required: ['fixed', 'downgraded', 'removed', 'fail_lines_left', 'not_applied', 'summary'],
 }
 const ASSEMBLE_SCHEMA = {
@@ -98,6 +100,11 @@ const REVIEW_SCHEMA = {
   },
   required: ['must_fix', 'should_fix', 'uncheckable_confirmed', 'uncheckable_failed', 'size_kb', 'verdict', 'summary'],
 }
+const VERIFY_SCHEMA = {
+  type: 'object',
+  properties: { problems: { type: 'array', items: ITEM }, confirmed: INT, summary: STR },
+  required: ['problems', 'confirmed', 'summary'],
+}
 const EXPORT_SCHEMA = {
   type: 'object',
   properties: { exported: { type: 'boolean' }, export_path: STR, note_path: STR, note_words: INT, message: STR },
@@ -106,7 +113,10 @@ const EXPORT_SCHEMA = {
 
 const draftPath = (n) => `${P.work_dir}/q${n}.md`
 const logPath = (n) => `${P.log_dir}/q${n}.jsonl`
+const scratchLine = (name) =>
+  `Your scratch folder is ${P.work_dir}/tmp/${name}/. Put every helper script and temporary file there and nowhere else.`
 const flagFor = (target) => (target === null ? '' : ` --draft ${target}`)
+const snapshotPath = `${P.work_dir}/notes_before_final_fix.md`
 const nameFor = (target) => (target === null ? 'final' : `q${target}`)
 
 function researchPrompt(q) {
@@ -114,15 +124,24 @@ function researchPrompt(q) {
     .filter((o) => o.n !== q.n)
     .map((o) => `${o.n}. ${o.title}`)
     .join('; ')
+  const draftLines = card.questions
+    .filter((o) => o.n !== q.n && o.synthesis !== true)
+    .map((o) => `${o.n}. ${o.title}: ${draftPath(o.n)}`)
+    .join('\n')
+  const related =
+    q.synthesis === true
+      ? `This is a synthesis question. The drafts of the other questions hold most of its evidence:\n${draftLines}\nRead each one that exists before you search. Use their findings by ID in Inferences, and add Cited Findings only for evidence they lack. Follow the Synthesis questions section of your agent instructions.`
+      : `Other questions on this card (cross-reference only): ${others || 'none'}.`
   return [
     `Task ${ID}: ${card.title}. Date: ${args.date}.`,
     card.context ? `Context: ${card.context}` : '',
     `Your question is number ${q.n}: ${q.title}.\n${q.text}`,
-    `Other questions on this card (cross-reference only): ${others || 'none'}.`,
+    related,
     `Out of scope for this task: ${card.out_of_scope}`,
     `Write the draft to ${draftPath(q.n)} and the evidence log to ${logPath(q.n)}.`,
     `Finding IDs: ${ID}-${q.n}-01, ${ID}-${q.n}-02, ... Draft formula IDs: ${ID}-${q.n}a, ${ID}-${q.n}b, ...`,
     `Follow your agent instructions in full, including the self-check with \`uv run hkb check ${ID} --draft ${q.n}\` before you return.`,
+    scratchLine(`q${q.n}`),
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -140,7 +159,7 @@ function checkPrompt(target) {
   ].join('\n')
 }
 
-function fixPrompt(target, check, round, mustFix) {
+function fixPrompt(target, check, round, mustFix, shouldFix) {
   const file = target === null ? P.notes : draftPath(target)
   const log = target === null ? `${P.log_dir}/ (every q<n>.jsonl)` : logPath(target)
   const parts = [`Task ${ID}, fix round ${round}. File: ${file}. Evidence log: ${log}. Source cache: ${P.sources_dir}.`]
@@ -150,7 +169,16 @@ function fixPrompt(target, check, round, mustFix) {
   if (mustFix && mustFix.length) {
     parts.push(`Reviewer must-fix items:\n${JSON.stringify(mustFix, null, 2)}`)
   }
+  if (shouldFix && shouldFix.length) {
+    parts.push(
+      `Reviewer should-fix items. Apply each one a source supports; otherwise add a Gaps line that names what is missing and list the item in should_fix_gaps (not in not_applied):\n${JSON.stringify(shouldFix, null, 2)}`,
+    )
+  }
+  if (target === null && round === 1) {
+    parts.push(`Before your first edit, copy ${P.notes} to ${snapshotPath}.`)
+  }
   parts.push(`Follow your agent instructions, then rerun \`uv run hkb check ${ID}${flagFor(target)}\` and return what is left.`)
+  parts.push(scratchLine(`fix-${nameFor(target)}`))
   return parts.join('\n\n')
 }
 
@@ -162,6 +190,7 @@ function assemblePrompt() {
     `Section drafts in order (some may be missing):\n${drafts}`,
     `Evidence logs: ${P.log_dir}/q<n>.jsonl. Write the notes file to ${P.notes}.`,
     `Follow your agent instructions, including \`uv run hkb check ${ID}\` at the end.`,
+    scratchLine('assemble'),
   ].join('\n\n')
 }
 
@@ -183,17 +212,38 @@ function reviewPrompt(check) {
   ].join('\n\n')
 }
 
+function verifyPrompt(review, fixes) {
+  const rounds = fixes.map((f, i) => ({
+    round: i + 1,
+    summary: f ? f.summary : null,
+    changed: f ? f.changed || [] : [],
+    not_applied: f ? f.not_applied || [] : [],
+  }))
+  return [
+    `VERIFY. Task ${ID}: ${card.title}.`,
+    `Notes: ${P.notes}. Snapshot taken before the final fix: ${snapshotPath}. Evidence logs: ${P.log_dir}/. Source cache: ${P.sources_dir}.`,
+    `Reviewer must-fix items:\n${JSON.stringify(review.must_fix, null, 2)}`,
+    `Reviewer should-fix items:\n${JSON.stringify(review.should_fix, null, 2)}`,
+    `Final fix rounds (summary, changed, not_applied):\n${JSON.stringify(rounds, null, 2)}`,
+    'Follow the Verify mode section of your agent instructions and return the JSON the schema asks for.',
+  ].join('\n\n')
+}
+
 function exportPrompt(check, review) {
   const c = check.counts
   const line = `Checks: ${c.findings} findings, ${c.pass} PASS, ${c.uncheckable} UNCHECKABLE (${review.uncheckable_confirmed} confirmed by the reviewer, ${review.uncheckable_failed} not confirmed).`
   return [
     `Task ${ID}: ${card.title}. Notes: ${P.notes}.`,
     `Write the covering note to ${P.work_dir}/covering_note.md: plain Markdown, at most 200 words, British spelling, no em dashes. Per spec section 9 it covers the sections completed, the 3 to 5 most important findings, the provisional formula IDs added, the glossary clashes found and the main gaps. End it with this line:\n${line}`,
-    'Take every fact in the note from the notes file. Add nothing else.',
+    "Take every fact in the note from the notes file and add nothing else. Each main finding restates a Takeaway or a Cited Finding. Each main gap restates one Gaps bullet from the notes in fewer words, without widening it: for example, 'no meta-analysis of X' must not become 'no trial of X'.",
     notApplied.length
-      ? `The final fixer did not apply these reviewer must-fix items. List them under the main gaps in the note:\n${notApplied.join('\n')}`
+      ? `The final fixer did not apply these must-fix or verifier items. List them under the main gaps in the note:\n${notApplied.join('\n')}`
+      : '',
+    shouldFixGaps.length
+      ? `${shouldFixGaps.length} reviewer should-fix item(s) could not be applied. Each is already a Gaps line in the notes, so do not list them one by one; mention the count in one short clause.`
       : '',
     `Then run \`uv run hkb export ${ID}\` from the repo root. If it refuses because of the note, fix the note and run it again; otherwise report the refusal.`,
+    scratchLine('export'),
     'Return the JSON the schema asks for.',
   ]
     .filter(Boolean)
@@ -203,15 +253,15 @@ function exportPrompt(check, review) {
 const runCheck = (target, label, phaseTitle) =>
   agent(checkPrompt(target), { label, phase: phaseTitle, model: 'haiku', effort: 'low', schema: CHECK_SCHEMA })
 
-async function fixLoop(target, firstCheck, phaseTitle, mustFix) {
+async function fixLoop(target, firstCheck, phaseTitle, mustFix, shouldFix) {
   let check = firstCheck
   let rounds = 0
   const fixes = []
   const name = nameFor(target)
-  const mustFixPending = () => rounds === 0 && Boolean(mustFix && mustFix.length)
-  while (check && rounds < MAX_FIX_ROUNDS && (check.check_exit !== 0 || mustFixPending())) {
+  const itemsPending = () => rounds === 0 && Boolean((mustFix && mustFix.length) || (shouldFix && shouldFix.length))
+  while (check && rounds < MAX_FIX_ROUNDS && (check.check_exit !== 0 || itemsPending())) {
     rounds += 1
-    const fix = await agent(fixPrompt(target, check, rounds, rounds === 1 ? mustFix : null), {
+    const fix = await agent(fixPrompt(target, check, rounds, rounds === 1 ? mustFix : null, rounds === 1 ? shouldFix : null), {
       label: `fix:${name}:r${rounds}`,
       phase: phaseTitle,
       agentType: 'section-fixer',
@@ -245,13 +295,22 @@ const checkStage = async (research, q) => ({
   check: await runCheck(q.n, `check:q${q.n}`, PHASES.check),
 })
 const fixStage = async (prev, q) => {
-  const fixed = await fixLoop(q.n, prev.check, PHASES.fix, null)
+  const fixed = await fixLoop(q.n, prev.check, PHASES.fix, null, null)
   return { ...prev, check: fixed.check, fix_rounds: fixed.rounds, fixes: fixed.fixes }
 }
 const stages = [researchStage]
 if (stopAfter !== 'research') stages.push(checkStage)
 if (stopAfter !== 'research' && stopAfter !== 'check') stages.push(fixStage)
-const sections = await pipeline(questions, ...stages)
+// Synthesis questions run after the others, so the drafts they read exist.
+const base = questions.filter((q) => q.synthesis !== true)
+const synth = questions.filter((q) => q.synthesis === true)
+const results = []
+for (const group of [base, synth]) {
+  if (group.length === 0) continue
+  const out = await pipeline(group, ...stages)
+  group.forEach((q, i) => results.push({ n: q.n, section: out[i] }))
+}
+const sections = results.sort((a, b) => a.n - b.n).map((r) => r.section)
 for (const s of sections) {
   if (s && s.check) log(`q${s.question}: ${s.check.counts.fail} FAIL, ${s.check.counts.uncheckable} UNCHECKABLE`)
 }
@@ -296,12 +355,13 @@ if (stopAfter === 'review') {
 
 phase(PHASES.finalFix)
 const startCheck = assembledCheck || (await runCheck(null, 'check:final:retry', PHASES.finalFix))
-const final = await fixLoop(null, startCheck, PHASES.finalFix, review.must_fix)
+const final = await fixLoop(null, startCheck, PHASES.finalFix, review.must_fix, review.should_fix)
 const notApplied = final.fixes.flatMap((f) => (f && f.not_applied) || [])
+const shouldFixGaps = final.fixes.flatMap((f) => (f && f.should_fix_gaps) || [])
 const failLinesLeft = final.fixes.flatMap((f) => (f && f.fail_lines_left) || [])
 
-phase(PHASES.export)
 if (!final.check || final.check.check_exit !== 0) {
+  phase(PHASES.export)
   log('FAIL lines remain after the final fix rounds; not exporting.')
   return {
     task: ID,
@@ -313,9 +373,76 @@ if (!final.check || final.check.check_exit !== 0) {
     exported: false,
     fixes: final.fixes,
     not_applied: notApplied,
+    should_fix_gaps: shouldFixGaps,
     fail_lines: final.check ? final.check.fail_lines : [],
   }
 }
+
+let verify = null
+let verifyFix = null
+if (final.rounds === 0) {
+  log('No final fix ran; nothing to verify.')
+} else {
+  phase(PHASES.verify)
+  verify = await agent(verifyPrompt(review, final.fixes), {
+    label: 'verify',
+    phase: PHASES.verify,
+    agentType: 'notes-reviewer',
+    model: 'opus',
+    effort: 'xhigh',
+    schema: VERIFY_SCHEMA,
+  })
+  if (!verify) {
+    log('The verifier did not return; stopping before export so the final fixes are not shipped unreviewed.')
+    return {
+      task: ID,
+      stopped_after: 'verify',
+      sections,
+      assembled,
+      review,
+      final_check: final.check,
+      exported: false,
+      fixes: final.fixes,
+      verify: null,
+      not_applied: notApplied,
+      should_fix_gaps: shouldFixGaps,
+    }
+  } else if (verify.problems.length) {
+    verifyFix = await agent(fixPrompt(null, final.check, 'v1', verify.problems), {
+      label: 'fix:final:v1',
+      phase: PHASES.verify,
+      agentType: 'section-fixer',
+      model: 'sonnet',
+      effort: 'high',
+      schema: FIX_SCHEMA,
+    })
+    if (verifyFix && verifyFix.not_applied && verifyFix.not_applied.length) {
+      log(`final verify fix: ${verifyFix.not_applied.length} item(s) not applied: ${verifyFix.not_applied.join(' | ')}`)
+      notApplied.push(...verifyFix.not_applied)
+    }
+    final.check = await runCheck(null, 'recheck:final:v1', PHASES.verify)
+    if (!final.check || final.check.check_exit !== 0) {
+      log('FAIL lines remain after the verify fix round; not exporting.')
+      return {
+        task: ID,
+        stopped_after: 'verify',
+        sections,
+        assembled,
+        review,
+        final_check: final.check,
+        exported: false,
+        fixes: final.fixes,
+        verify,
+        verify_fix: verifyFix,
+        not_applied: notApplied,
+        should_fix_gaps: shouldFixGaps,
+        fail_lines: final.check ? final.check.fail_lines : [],
+      }
+    }
+  }
+}
+
+phase(PHASES.export)
 const exported = await agent(exportPrompt(final.check, review), {
   label: 'export',
   phase: PHASES.export,
@@ -331,7 +458,10 @@ return {
   review,
   final_check: final.check,
   fixes: final.fixes,
+  verify,
+  verify_fix: verifyFix,
   not_applied: notApplied,
+  should_fix_gaps: shouldFixGaps,
   fail_lines_left: failLinesLeft,
   exported: Boolean(exported && exported.exported),
   export: exported,
