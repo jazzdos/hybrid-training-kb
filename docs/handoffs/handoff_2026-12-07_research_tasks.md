@@ -706,16 +706,16 @@ helpful (≤ 200 words):
 
 | Task | Topic | Taken by | Returned |
 |---|---|---|---|
-| SM | Carries and implements | | ☐ |
-| SC | Strongman training and conditioning | | ☐ |
-| MO | Flexibility and stretching | | ☐ |
+| SM | Carries and implements | | ☑ |
+| SC | Strongman training and conditioning | | ☑ |
+| MO | Flexibility and stretching | | ☑ |
 | YG | Yoga and mobility routines | | ☐ |
 | NB | Energy and body composition | | ☐ |
 | NM | Macros, micros, supplements | | ☐ |
 | NT | Timing, fuelling, hydration | | ☐ |
 | NA | Adherence, tracking, phases | | ☐ |
 | SL | Sleep | | ☐ |
-| HV | Recovery monitoring thresholds | | ☐ |
+| HV | Recovery monitoring thresholds | | ☑ |
 | ME | Stress and workload | | ☐ |
 | MH | Motivation and habits | | ☐ |
 | SO | Social connection | | ☐ |
