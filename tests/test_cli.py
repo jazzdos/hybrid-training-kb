@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from hkb import cli
+from hkb.report import FAIL, Issue
 from tests.conftest import GOOD_DRAFT_1, GOOD_NOTES, ROW_1, ROW_2, make_card, write_rows
 from tests.test_sources import make_http
 
@@ -32,6 +33,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("HKB_REPO_ROOT", str(root))
     monkeypatch.setenv("HKB_DATA_ROOT", str(tmp_path / "data"))
     monkeypatch.setattr(cli, "_http", make_http)
+    monkeypatch.setattr(cli, "_markdownlint", lambda: lambda path: [])
     return root
 
 
@@ -94,3 +96,14 @@ def test_usage_errors(repo: Path) -> None:
     assert cli.main(["check", "XX"]) == 2
     assert cli.main(["check", "HV", "--draft", "9"]) == 2
     assert cli.main(["lint", "HV"]) == 2  # notes file not written yet
+
+
+def test_check_fails_on_markdownlint_error(
+    repo: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_task(repo)
+    bare_url = Issue(FAIL, "lint", "L15-markdownlint", "MD034/no-bare-urls Bare URL used", 3)
+    monkeypatch.setattr(cli, "_markdownlint", lambda: lambda path: [bare_url])
+    assert cli.main(["fetch", "HV"]) == 0
+    assert cli.main(["check", "HV"]) == 1
+    assert "L15-markdownlint line 3" in capsys.readouterr().out

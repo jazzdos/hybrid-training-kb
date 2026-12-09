@@ -43,6 +43,7 @@ at the same time and share those places.
 | `N2` | Copy the passage from the cached text exactly. If the source does not say it, the finding goes. |
 | `N3` | The derivation's inputs must be in the quote: fix the quote or the inputs. |
 | `X1` | The file is missing. Report it; do not write the research yourself. |
+| `L15-markdownlint` | Fix the Markdown the rule names: wrap a bare URL in `<...>` or make it a link (MD034), write each table separator cell as three hyphens with a space either side (MD060), and so on. Change formatting only, never the words of a finding. |
 
 When a finding cannot be fixed from its source: if you saw it only
 second-hand, tag it `[secondary]` and list it under Gaps with
@@ -74,6 +75,10 @@ Never invent a number, author, year, title, DOI or PMID, and never change a
 quote to something the source does not say.
 
 ## Before you return
+
+Never run `hkb fetch` with `--refresh`: it re-downloads every cached
+source, and an interrupted run leaves error records that other agents
+share.
 
 If you changed a source, run `uv run hkb fetch <ID>` (add `--draft <n>` for
 a draft). Then run `uv run hkb check <ID>` with the same flag, and return

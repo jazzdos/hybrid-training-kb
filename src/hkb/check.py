@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from hkb.cite import check_citations
@@ -12,6 +13,8 @@ from hkb.numbers import check_numbers
 from hkb.paths import TaskPaths
 from hkb.report import FAIL, Issue, Report
 from hkb.sources import SourceCache
+
+MarkdownLint = Callable[[Path], list[Issue]]
 
 
 def targets(card: TaskCard, paths: TaskPaths, draft: int | None) -> tuple[Path, list[Path]]:
@@ -28,6 +31,8 @@ def run_check(
     cache: SourceCache,
     draft: int | None = None,
     paths: TaskPaths | None = None,
+    *,
+    markdownlint: MarkdownLint | None = None,
 ) -> Report:
     paths = paths or task_paths(card)
     notes_path, logs = targets(card, paths, draft)
@@ -43,6 +48,7 @@ def run_check(
         report.issues = [
             *log_issues,
             *lint_notes(text, card, register, spelling, draft),
+            *(markdownlint(notes_path) if markdownlint else []),
             *check_citations(text, rows, cache),
             *number_issues,
         ]

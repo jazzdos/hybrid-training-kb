@@ -7,14 +7,16 @@ import json
 import sys
 from collections.abc import Callable
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
-from hkb.check import run_check, targets
+from hkb.check import MarkdownLint, run_check, targets
 from hkb.cite import check_citations
 from hkb.config import SPEC_RELPATH, TaskCard, load_register, load_spelling, load_task, task_paths
 from hkb.evidence import load_rows
 from hkb.export import ExportError, export_task
 from hkb.lint import lint_notes
+from hkb.mdlint import markdownlint_issues
 from hkb.numbers import check_numbers
 from hkb.paths import TaskPaths, repo_root, sources_dir
 from hkb.report import FAIL, WARN, Issue
@@ -25,6 +27,10 @@ Command = Callable[[TaskCard, TaskPaths, argparse.Namespace], int]
 
 class UsageError(Exception):
     pass
+
+
+def _markdownlint() -> MarkdownLint:
+    return partial(markdownlint_issues, config=repo_root() / ".markdownlint.yaml")
 
 
 def _http() -> Http:
@@ -123,7 +129,13 @@ def cmd_numbers(card: TaskCard, paths: TaskPaths, args: argparse.Namespace) -> i
 def cmd_check(card: TaskCard, paths: TaskPaths, args: argparse.Namespace) -> int:
     _resolve(card, paths, args)
     report = run_check(
-        card, load_register(), load_spelling(), SourceCache(sources_dir()), args.draft, paths
+        card,
+        load_register(),
+        load_spelling(),
+        SourceCache(sources_dir()),
+        args.draft,
+        paths,
+        markdownlint=_markdownlint(),
     )
     code = _emit(report.issues, "check")
     print("counts: " + json.dumps(report.counts()))
@@ -133,7 +145,13 @@ def cmd_check(card: TaskCard, paths: TaskPaths, args: argparse.Namespace) -> int
 
 def cmd_export(card: TaskCard, paths: TaskPaths, args: argparse.Namespace) -> int:
     report = run_check(
-        card, load_register(), load_spelling(), SourceCache(sources_dir()), None, paths
+        card,
+        load_register(),
+        load_spelling(),
+        SourceCache(sources_dir()),
+        None,
+        paths,
+        markdownlint=_markdownlint(),
     )
     try:
         notes, note = export_task(card, paths, report)

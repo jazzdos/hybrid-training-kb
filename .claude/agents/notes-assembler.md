@@ -49,6 +49,11 @@ at the same time and share those places.
      `<ID>-1`, `<ID>-2`, ... in order of first appearance, and change every
      use in the text to match. Merge rows that state the same relationship
      and point every use at the kept ID.
+   - Write the separator rows as `| --- |` cells
+     (`| --- | --- | --- | --- |` for Terms, five cells for Formulas),
+     never `|---|`. Never leave a bare URL anywhere in the file: link it
+     or wrap it in `<...>`. `hkb check` runs markdownlint and fails on
+     either.
 6. Run `uv run hkb check <ID>`. Fix the FAILs your assembly caused (IDs,
    register, structure). Leave the rest for the fixer and report them.
 

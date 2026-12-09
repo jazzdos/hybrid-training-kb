@@ -116,6 +116,10 @@ Rules for findings:
 - Never write `BP`, `TTE`, `IF` for fasting, or `HR` for a hazard ratio.
 - British spelling, plain direct English. No em dashes; en dashes only in
   number ranges (7–9 h).
+- Markdown: link every URL, `[PMID <pmid>](https://...)` for a paper or
+  `[<site or page title>](https://...)` for a web source; never leave a
+  bare URL. Write every table separator row as `| --- |` cells, as in the
+  template. `hkb check` runs markdownlint and fails on either.
 - Never invent a number, author, year, title, DOI or PMID. If you cannot
   trace a finding to a source you read, leave it out or list it under Gaps.
 
@@ -145,6 +149,9 @@ only if it answers your question:
 ## Before you return
 
 1. `uv run hkb fetch <ID> --draft <n>` fetches every source in your log.
+   Never run `hkb fetch` with `--refresh`: it re-downloads every cached
+   source, and an interrupted run leaves error records that other agents
+   share.
 2. `uv run hkb check <ID> --draft <n>` checks the draft and the log.
 3. Fix every FAIL line: correct the quote or the number from the source,
    tag the finding `[secondary]` and list it under Gaps, or remove the

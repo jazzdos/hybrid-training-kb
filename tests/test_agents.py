@@ -88,3 +88,22 @@ def test_reviewer_has_verify_mode() -> None:
     body = load("notes-reviewer")[1]
     assert "## Verify mode" in body
     assert "VERIFY" in body
+
+
+NO_REFRESH = "Never run `hkb fetch` with `--refresh`"
+
+
+@pytest.mark.parametrize("name", ["section-researcher", "section-fixer"])
+def test_fetching_agents_never_refresh_the_cache(name: str) -> None:
+    assert NO_REFRESH in load(name)[1]
+
+
+@pytest.mark.parametrize("name", ["section-researcher", "notes-assembler"])
+def test_writers_use_lint_clean_tables_and_links(name: str) -> None:
+    body = load(name)[1]
+    assert "`| --- |`" in body
+    assert "bare URL" in body
+
+
+def test_fixer_knows_the_markdownlint_code() -> None:
+    assert "`L15-markdownlint`" in load("section-fixer")[1]

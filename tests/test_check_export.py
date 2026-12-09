@@ -97,3 +97,38 @@ def test_export_needs_a_short_covering_note(tp: TaskPaths, card: TaskCard) -> No
     write_note(tp, 201)
     with pytest.raises(ExportError, match="201 words"):
         export_task(card, tp, Report("HV", "final"))
+
+
+MD034 = Issue(FAIL, "lint", "L15-markdownlint", "MD034/no-bare-urls Bare URL used", 3)
+
+
+def test_check_reports_markdownlint_errors_and_export_refuses(
+    tp: TaskPaths, card: TaskCard, register: Register, spelling: Spelling, cache: SourceCache
+) -> None:
+    linted: list[Path] = []
+
+    def lint(path: Path) -> list[Issue]:
+        linted.append(path)
+        return [MD034]
+
+    report = run_check(card, register, spelling, cache, paths=tp, markdownlint=lint)
+    assert linted == [tp.notes]
+    assert MD034 in report.issues and report.fails == 1
+    write_note(tp)
+    with pytest.raises(ExportError, match="1 FAIL"):
+        export_task(card, tp, report)
+
+
+def test_draft_check_lints_the_draft(
+    tp: TaskPaths, card: TaskCard, register: Register, spelling: Spelling, cache: SourceCache
+) -> None:
+    tp.draft_file(1).parent.mkdir(parents=True, exist_ok=True)
+    tp.draft_file(1).write_text(GOOD_DRAFT_1, encoding="utf-8")
+    linted: list[Path] = []
+
+    def lint(path: Path) -> list[Issue]:
+        linted.append(path)
+        return []
+
+    run_check(card, register, spelling, cache, draft=1, paths=tp, markdownlint=lint)
+    assert linted == [tp.draft_file(1)]
