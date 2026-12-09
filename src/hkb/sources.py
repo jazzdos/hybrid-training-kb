@@ -269,9 +269,15 @@ def fetch_sources(
     return counts
 
 
+def _table_cell(value: str) -> str:
+    # markdownlint MD034 rejects bare URLs, so a URL becomes an autolink.
+    return f"<{value}>" if value.startswith(("http://", "https://")) else value
+
+
 def write_sources_md(cache: SourceCache, path: Path) -> None:
     rows = [
-        f"| {r['key']} | {r['source_url']} | {r['license'] or 'not stated'} | "
+        f"| {r['key']} | {_table_cell(r['source_url'])} | "
+        f"{_table_cell(r['license'] or 'not stated')} | "
         f"{r['fetched_at']} | {r['sha256']} | n/a |"
         for r in cache.records()
         if r["status"] == "ok"

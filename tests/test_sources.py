@@ -183,5 +183,26 @@ def test_write_sources_md(tmp_path: Path) -> None:
     write_sources_md(cache, out)
     text = out.read_text(encoding="utf-8")
     assert text.startswith("# Sources\n")
-    assert "| pmid:28698222 | https://pubmed.ncbi.nlm.nih.gov/28698222/ | cc by-nc |" in text
+    assert "| pmid:28698222 | <https://pubmed.ncbi.nlm.nih.gov/28698222/> | cc by-nc |" in text
     assert "99999999" not in text
+
+
+def test_write_sources_md_rows_have_no_bare_url(tmp_path: Path) -> None:
+    # markdownlint MD034 rejects bare URLs, so every URL cell is an autolink.
+    cache = SourceCache(tmp_path / "c")
+    fetch_sources([ref(pmid="28698222")], cache, make_http())
+    record = cache.get("pmid:28698222")
+    assert record is not None
+    wiley = "http://onlinelibrary.wiley.com/termsAndConditions#vor"
+    cache.put(
+        {**record, "key": "doi:10.1/x", "source_url": "https://doi.org/10.1/x", "license": wiley}
+    )
+    out = tmp_path / "SOURCES.md"
+    write_sources_md(cache, out)
+    text = out.read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith(("| pmid:", "| doi:"))]
+    assert len(rows) == 2
+    url_cells = [cell.strip() for row in rows for cell in row.split("|") if "://" in cell]
+    assert len(url_cells) == 3
+    assert all(cell.startswith("<") and cell.endswith(">") for cell in url_cells), url_cells
+    assert f"| doi:10.1/x | <https://doi.org/10.1/x> | <{wiley}> |" in text
