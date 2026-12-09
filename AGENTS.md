@@ -13,9 +13,9 @@ Design approved and `hkb` tooling built on 2026-12-09
 (`docs/plans/2026-12-09-hkb-tooling.md`). The HV smoke test and pilot ran
 on 2026-12-09, and the pilot tuning in
 `docs/plans/2026-12-09-pilot-tuning.md` followed, with synthesis tags on
-HV 6, SM 7, MO 7, SL 7, SO 5 and MH 7. Next: finish HV (verify the final
-fixes, close the should-fix gaps, re-export, commit), then run the other
-12 tasks in batches of three. Checker tuning after batch 3
+HV 6, SM 7, MO 7, SL 7, SO 5 and MH 7. HV ran as the pilot and the other
+12 tasks in four batches of three; all 13 were returned by 2026-12-10.
+Checker tuning after batch 3
 (`docs/plans/2026-12-09-checker-tuning.md`): quote matching ignores PubMed
 sub/superscript markup, URL records back up PMID and DOI quotes, and a
 close-out step clears stale [secondary] tags before export. Close-out
