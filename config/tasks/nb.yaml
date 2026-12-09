@@ -1,0 +1,44 @@
+id: NB
+prefix: NB
+title: Energy needs and body composition
+export_path: Nutrition baseline knowledge base/energy_body_composition.md
+questions:
+  - n: 1
+    title: Resting/basal metabolic rate equations
+    text: |
+      Mifflin-St Jeor, Harris-Benedict (revised), Cunningham, Katch-McArdle, ten Haaf (athletes). Give the exact formulas and their accuracy in active adults, in both sex versions.
+  - n: 2
+    title: Total daily energy expenditure
+    text: |
+      - activity multipliers / PAL and their evidence;
+      - exercise energy from METs;
+      - accuracy of wrist-watch calorie estimates (Garmin);
+      - NEAT, and adaptive thermogenesis.
+  - n: 3
+    title: Energy availability (EA)
+    text: |
+      - exact definition and formula;
+      - thresholds (kcal/kg FFM/day);
+      - low energy availability and RED-S in males and females (IOC 2023 consensus);
+      - screening tools.
+  - n: 4
+    title: Fat-loss phases
+    text: |
+      - rate of loss that preserves lean mass and strength (% BM/week), and deficit size;
+      - effects on strength and endurance performance;
+      - diet breaks and refeeds (e.g. MATADOR).
+  - n: 5
+    title: Lean-gain phases
+    text: |
+      surplus size and rate of gain for intermediate lifters, the fat-gain trade-off, recomposition in trained people, and lean gain during concurrent training.
+  - n: 6
+    title: Body composition measurement at home
+    text: |
+      consumer BIA scales, skinfolds, circumferences, scale weight, with DXA as reference. Cover reliability (reuse F15–F18) and which to use.
+  - n: 7
+    title: Interpreting bodyweight trends
+    text: |
+      day-to-day noise (water, glycogen, sodium), smoothing methods (moving average, exponentially weighted average), and how many weeks it takes to detect a real change of a given size.
+out_of_scope: >-
+  macro/micronutrient targets and supplements (task NM); timing and hydration (task NT);
+  adherence, tracking and phase logistics (task NA).

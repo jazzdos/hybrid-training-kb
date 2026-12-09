@@ -1,0 +1,41 @@
+id: ME
+prefix: ME
+title: Stress, workload and mental health
+export_path: Mental knowledge base/stress_workload.md
+questions:
+  - n: 1
+    title: Life stress and training
+    text: |
+      effects on strength and aerobic adaptation and on injury risk (meta-analyses); the allostatic-load model.
+  - n: 2
+    title: Measuring chronic stress and workload
+    text: |
+      PSS, RESTQ-Sport, DASS-21; wearable stress score validity (e.g. Garmin); how often to measure.
+  - n: 3
+    title: Stress-management interventions
+    text: |
+      - mindfulness (MBSR);
+      - slow-paced breathing and HRV biofeedback;
+      - CBT-based approaches;
+      - nature exposure;
+      - time management.
+
+      Give effect sizes and minimum doses.
+  - n: 4
+    title: Exercise for mental health
+    text: |
+      umbrella reviews and meta-analyses for depression and anxiety, including resistance training. Which dose and type? Also cover the risks of exercise dependence and compulsive training.
+  - n: 5
+    title: Work–training balance
+    text: |
+      recovery from work (psychological detachment), overcommitment and burnout, and adjusting training in high-workload weeks.
+  - n: 6
+    title: Monitoring and red flags
+    text: |
+      brief screening tools (PHQ-9, GAD-7) and when to seek professional help (Australian resources may be listed [practitioner]).
+  - n: 7
+    title: Daily mood and energy logging
+    text: |
+      validated single-item or short scales suitable for a daily dashboard entry, their reliability, and how to read trends.
+out_of_scope: >-
+  HRV and daily readiness rules (task HV); motivation and habits (task MH); sleep (task SL).

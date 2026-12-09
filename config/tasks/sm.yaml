@@ -1,0 +1,45 @@
+id: SM
+prefix: SM
+title: Loaded carries and strongman implements
+export_path: Strongman knowledge base/carries_implements.md
+context: >-
+  strongman here means implement and carry exercises built into training, in commercial or
+  home gyms (e.g. farmer's carry handles, hex bar, kettlebells, sandbags).
+questions:
+  - n: 1
+    title: Carry biomechanics
+    text: |
+      farmer's, suitcase, front-rack/goblet kettlebell and overhead carries. Cover spinal load, trunk and hip-abductor demands, and comparison with other trunk exercises.
+  - n: 2
+    title: Training effects of carries
+    text: |
+      grip strength, trunk endurance, transfer to lifting strength, work capacity. What trials and reviews exist?
+  - n: 3
+    title: Carry programming
+    text: |
+      - load (as % BM or % deadlift), distance vs time, sets, rest, frequency, progression;
+      - practitioner benchmarks (e.g. body mass per hand) [practitioner];
+      - farmer's handles vs kettlebells vs hex-bar carries.
+  - n: 4
+    title: Grip strength as a health marker and a trainable quality
+    text: |
+      - mortality and morbidity meta-analyses;
+      - grip training methods;
+      - field tests without a dynamometer (dead hang, carry for time) and their reliability.
+  - n: 5
+    title: Implement options, including home-gym and DIY ones
+    text: |
+      hex-bar carries, kettlebell variations, DIY implements (sandbag, stones, keg). Say whether anything is worth buying, and cover DIY implement safety [practitioner].
+  - n: 6
+    title: Injury and safety
+    text: |
+      - injury epidemiology in strongman training;
+      - which implements and events injure;
+      - safe progression at home (surface, dropping handles).
+  - n: 7
+    title: Fitting it into the week
+    text: |
+      placing carries in a 2-session strength week (finisher, accessory slot or conditioning day). Cover fatigue cost and interaction with the deadlift day.
+out_of_scope: >-
+  kettlebell efficacy and general exercise technique (Gym KB 06); strongman as conditioning
+  or circuits (task SC).

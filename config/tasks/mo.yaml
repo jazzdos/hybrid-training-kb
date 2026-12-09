@@ -1,0 +1,37 @@
+id: MO
+prefix: MO
+title: Flexibility and stretching
+export_path: Mobility knowledge base/flexibility_stretching.md
+questions:
+  - n: 1
+    title: What limits ROM
+    text: |
+      (stretch tolerance vs tissue change), and the mechanisms of long-term ROM gains.
+  - n: 2
+    title: Long-term stretching dose-response
+    text: |
+      static, dynamic, PNF and ballistic. Cover duration per week, intensity, frequency and time course, plus retention after stopping (recent meta-analyses and umbrella reviews).
+  - n: 3
+    title: Resistance training vs stretching for ROM
+    text: |
+      does full-ROM strength training improve flexibility as much as stretching? What does that mean for a lifter?
+  - n: 4
+    title: Stretching's effects on performance
+    text: |
+      - acute stretch-induced strength and power loss;
+      - long-term effects of stretching on strength and hypertrophy;
+      - effects on running economy.
+  - n: 5
+    title: Stretching and injury, soreness and recovery
+    text: |
+      meta-analyses, plus long-term foam-rolling effects. (Foam rolling *as warm-up* is in Gym KB 07.)
+  - n: 6
+    title: ROM assessment for hybrid athletes
+    text: |
+      ankle dorsiflexion (knee-to-wall), hip flexion/extension (Thomas test), hip rotation, thoracic rotation, shoulder flexion (overhead, for swimming and pressing), sit-and-reach. Cover reliability, norms, and how much ROM squatting, swimming and running need.
+  - n: 7
+    title: Minimum effective mobility dose and frequency per week.
+    text: |
+      This sets the plan's still-open mobility frequency.
+out_of_scope: >-
+  yoga and practical routines (task YG); warm-up protocols (Gym KB 07).

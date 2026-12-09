@@ -1,0 +1,65 @@
+# US spellings to flag in notes prose, with the British form. Words whose
+# British form depends on meaning (program, practice, license, meter, tire,
+# check) are left out on purpose.
+us_to_uk:
+  aging: ageing
+  aluminum: aluminium
+  anemia: anaemia
+  anemic: anaemic
+  anesthesia: anaesthesia
+  behavior: behaviour
+  behavioral: behavioural
+  behaviors: behaviours
+  canceled: cancelled
+  center: centre
+  centered: centred
+  centers: centres
+  centimeter: centimetre
+  color: colour
+  colors: colours
+  counseling: counselling
+  defense: defence
+  diarrhea: diarrhoea
+  edema: oedema
+  endeavor: endeavour
+  enroll: enrol
+  esophagus: oesophagus
+  estrogen: oestrogen
+  favor: favour
+  favorable: favourable
+  favorite: favourite
+  fetus: foetus
+  fiber: fibre
+  fibers: fibres
+  flavor: flavour
+  fueled: fuelled
+  fueling: fuelling
+  fulfill: fulfil
+  glycemia: glycaemia
+  glycemic: glycaemic
+  gray: grey
+  hematocrit: haematocrit
+  hemoglobin: haemoglobin
+  hemorrhage: haemorrhage
+  hyperglycemia: hyperglycaemia
+  hypoglycemia: hypoglycaemia
+  ischemia: ischaemia
+  kilometer: kilometre
+  kilometers: kilometres
+  labeled: labelled
+  labor: labour
+  liter: litre
+  liters: litres
+  maneuver: manoeuvre
+  millimeter: millimetre
+  modeling: modelling
+  mold: mould
+  orthopedic: orthopaedic
+  pediatric: paediatric
+  signaling: signalling
+  skillful: skilful
+  totaled: totalled
+  traveling: travelling
+  tumor: tumour
+ize_exceptions: [size, sizes, sized, sizing, seize, seizes, seized, seizing, prize, prizes, capsize, maize, baize, assize,
+  oversize, oversizes, oversized, oversizing, undersize, undersizes, undersized, undersizing, resize, resizes, resized, resizing, downsize, downsizes, downsized, downsizing, upsize, upsizes, upsized, upsizing, midsize, midsizes, midsized, midsizing, supersize, supersizes, supersized, supersizing, outsize, outsizes, outsized, outsizing, pfizer]

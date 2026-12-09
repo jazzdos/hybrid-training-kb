@@ -1,0 +1,35 @@
+id: YG
+prefix: YG
+title: Yoga and practical mobility routines
+export_path: Mobility knowledge base/yoga_mobility_routines.md
+questions:
+  - n: 1
+    title: Yoga for healthy adults
+    text: |
+      effects on flexibility, strength, balance and aerobic fitness (meta-analyses).
+  - n: 2
+    title: Yoga for athletes
+    text: |
+      performance, injury and recovery effects, and yoga as a recovery session. Cover effects on HRV, stress and sleep briefly; the Health tasks own those in depth.
+  - n: 3
+    title: Styles and dose
+    text: |
+      hatha, vinyasa, yin, power. Session length, frequency and intensity (METs), and how to count a yoga session on the sRPE load scale (F11).
+  - n: 4
+    title: Injury risk in yoga
+    text: |
+      epidemiology, and which poses and populations are affected.
+  - n: 5
+    title: Mobility routines for a hybrid athlete
+    text: |
+      hip, ankle, thoracic spine and shoulder (for running, cycling, swimming and lifting). Separate the evidence from practitioner systems [practitioner], e.g. FRC/Kinstretch, Knees Over Toes, GMB, Starrett.
+  - n: 6
+    title: Scheduling
+    text: |
+      standalone sessions vs warm-up integration vs short daily "micro-doses", rest-day use, adherence, follow-along apps.
+  - n: 7
+    title: Breathing within yoga
+    text: |
+      brief only. Breathwork for stress belongs to task ME.
+out_of_scope: >-
+  stretching dose-response and ROM testing (task MO).

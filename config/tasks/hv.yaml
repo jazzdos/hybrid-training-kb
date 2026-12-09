@@ -1,0 +1,50 @@
+id: HV
+prefix: HV
+title: Recovery monitoring and autoregulation thresholds
+export_path: Sleep knowledge base/recovery_monitoring_thresholds.md
+context: >-
+  the plans swap a hard session for an easy one when HRV or sleep is below the
+  personal baseline. Gym KB 04 has a provisional HRV low-flag rule (F19: today's
+  lnRMSSD < 10-day baseline mean − 1 SD). This task produces the evidence for the
+  final rule.
+questions:
+  - n: 1
+    title: HRV measurement
+    text: |
+      - rMSSD and lnRMSSD;
+      - overnight vs morning readings;
+      - how consumer overnight HRV features work (e.g. Garmin HRV Status: overnight average, 7-day average vs baseline band);
+      - their validity against ECG.
+  - n: 2
+    title: HRV-guided training
+    text: |
+      meta-analyses of endurance outcomes, and any data in strength or concurrent training.
+  - n: 3
+    title: Decision rules
+    text: |
+      - smallest-worthwhile-change bands (e.g. 7-day rolling lnRMSSD ± 0.5 SD);
+      - single-day vs rolling-average triggers;
+      - coefficient of variation of HRV as a marker;
+      - combining HRV with resting HR, sleep and subjective wellness.
+
+      Compare these with F19 and recommend.
+  - n: 4
+    title: Other daily readiness markers
+    text: |
+      - resting HR trends;
+      - consumer wearable readiness and stress scores, e.g. Garmin Body Battery and stress score (validity);
+      - short wellness questionnaires (e.g. Hooper index, McLean), with their reliability.
+  - n: 5
+    title: Overreaching and overtraining
+    text: |
+      definitions (ECSS/ACSM consensus), markers, prevalence in recreational athletes; illness and training ("above the neck" rule and return-to-training guidance).
+  - n: 6
+    title: Writing the autoregulation rule
+    text: |
+      - thresholds for "below baseline";
+      - how many low days trigger a swap;
+      - false-positive rates;
+      - confounders (alcohol, heat, travel, late training, illness).
+
+      Make it a concrete, evidence-graded proposal.
+out_of_scope: sleep need and hygiene (task SL); chronic stress measurement and interventions (task ME).

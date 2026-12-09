@@ -1,0 +1,39 @@
+id: MH
+prefix: MH
+title: Motivation, habits and adherence
+export_path: Mental knowledge base/motivation_habits.md
+questions:
+  - n: 1
+    title: Habit formation
+    text: |
+      time to automaticity (e.g. Lally 2010), habit-strength measures (SRBAI), context cues, consistent timing, habit vs motivation as drivers of exercise adherence.
+  - n: 2
+    title: Motivation theory applied
+    text: |
+      self-determination theory (autonomous motivation, meta-analyses), enjoyment, competence. Staying motivated without competitions.
+  - n: 3
+    title: Goal setting
+    text: |
+      goal-setting meta-analyses for physical activity; process vs outcome goals; using block-end test days as goals.
+  - n: 4
+    title: Behaviour-change techniques with evidence for long-term adherence
+    text: |
+      self-monitoring, implementation intentions, action planning, feedback, prompts. Also cover wearables' effects on activity (umbrella reviews).
+  - n: 5
+    title: Dropout and lapses in long programmes
+    text: |
+      - predictors of dropout;
+      - lapse vs relapse;
+      - the "abstinence violation" effect;
+      - minimum-dose fallback plans;
+      - flexible vs rigid plans.
+  - n: 6
+    title: Long-term engagement
+    text: |
+      boredom and variety, novelty, streaks and gamification (evidence).
+  - n: 7
+    title: Weekly check-ins and block reviews
+    text: |
+      evidence on self-monitoring frequency and structured reflection. Which questions should a weekly check-in ask?
+out_of_scope: >-
+  stress and mental health (task ME); social support (task SO).

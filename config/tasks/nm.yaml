@@ -1,0 +1,40 @@
+id: NM
+prefix: NM
+title: Macronutrients, micronutrients and supplements
+export_path: Nutrition baseline knowledge base/macros_micros_supplements.md
+questions:
+  - n: 1
+    title: Protein
+    text: |
+      - g/kg/day for strength + endurance (meta-regressions, ISSN position stand);
+      - higher needs during an energy deficit;
+      - per-meal dose (g/kg/meal) and leucine;
+      - plant vs animal protein, and safety.
+  - n: 2
+    title: Carbohydrate
+    text: |
+      - g/kg/day by training load (ACSM/Academy/Dietitians of Canada 2016, IOC);
+      - low-carbohydrate/ketogenic diets for endurance and strength (meta-analyses);
+      - the evidence behind carbohydrate periodisation ("train low").
+  - n: 3
+    title: Fat, fibre and diet quality
+    text: |
+      minimum fat intake, omega-3, fibre; the Australian Dietary Guidelines and NRVs as the baseline.
+  - n: 4
+    title: Micronutrients of concern for active adults
+    text: |
+      iron, vitamin D (sun exposure), calcium, magnesium, zinc, sodium. Cover testing and when supplementation is warranted, for both sexes.
+  - n: 5
+    title: Supplements with evidence
+    text: |
+      for non-competing hybrid athletes (IOC 2018 consensus, ISSN stands):
+      - creatine (strength and endurance; dose);
+      - caffeine (dose in mg/kg, timing);
+      - nitrate, beta-alanine, sodium bicarbonate, protein powder, omega-3, vitamin D;
+      - safety and batch testing (Informed Sport, HASTA in Australia).
+  - n: 6
+    title: Alcohol
+    text: |
+      effects on recovery, strength, endurance and sleep (meta-analyses; brief).
+out_of_scope: >-
+  energy and body composition (task NB); timing, fuelling and hydration (task NT).

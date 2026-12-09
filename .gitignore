@@ -8,8 +8,10 @@ data/*
 /outputs/
 scratch/
 *.log
+!docs/research/**/*.log/
 .venv/
 __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+docs/research/**/*.work/

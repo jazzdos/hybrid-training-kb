@@ -1,0 +1,118 @@
+# Handoff section 5 as data (decision 0002). Do not edit without the spec.
+units: [kg, km, "min/km", W, m, kcal, "g/kg/day", h]
+abbreviations:
+  - "%1RM"
+  - "%e1RM"
+  - "%TM"
+  - "1RM"
+  - "xRM"
+  - "e1RM"
+  - "TM"
+  - "ΔTM"
+  - "ACSM"
+  - "ACWR"
+  - "AMPK"
+  - "AMRAP"
+  - "APRE"
+  - "AU"
+  - "BM"
+  - "CE"
+  - "CI"
+  - "COD"
+  - "CR-10"
+  - "CrI"
+  - "CSA"
+  - "CV"
+  - "DUP"
+  - "EMG"
+  - "ES"
+  - "GRADE"
+  - "HIIT"
+  - "HRV"
+  - "HRV Status"
+  - "I²"
+  - "IAP"
+  - "ICC"
+  - "IUSCA"
+  - "LP"
+  - "MD"
+  - "MDC95"
+  - "MICT"
+  - "MMF"
+  - "MVC"
+  - "NP"
+  - "NSCA"
+  - "OHP"
+  - "OR"
+  - "PBT"
+  - "PEDro"
+  - "PNF"
+  - "PR"
+  - "QoE"
+  - "r"
+  - "R²"
+  - "RAMP"
+  - "RCT"
+  - "RDL"
+  - "RFESS"
+  - "RIR"
+  - "RMSSD"
+  - "lnRMSSD"
+  - "ROM"
+  - "RPE"
+  - "RTF"
+  - "RTS"
+  - "SAID"
+  - "SD"
+  - "SDNN"
+  - "SEE"
+  - "SIT"
+  - "SMD"
+  - "sRPE"
+  - "SWC"
+  - "t"
+  - "TE"
+  - "TL"
+  - "Monotony"
+  - "Strain"
+  - "v"
+  - "VBT"
+  - "VL"
+  - "VLoss"
+  - "VO₂max"
+  - "w"
+  - "x"
+reserved_symbols: [S, T, D, CS, CP, "W′", CSS, NPw, IF, FTP, HRR, HR, "H_J", "g₀", g, h]
+formulas:
+  F1: Relative intensity (100 × measure / reference maximum or threshold; was relative load %1RM)
+  F2: Training max
+  F3: Rep-based e1RM
+  F4: Reps to failure
+  F5: RPE = 10 − RIR
+  F6: Prediction error
+  F7: Load–velocity profile
+  F8: Percentage decrement (velocity loss, % body-mass loss)
+  F9: Volume load
+  F10: Fractional weekly sets
+  F11: Session load TL = sRPE × t
+  F12: Daily and weekly load
+  F13: Monotony
+  F14: Strain
+  F15: Typical error
+  F16: Coefficient of variation
+  F17: Smallest worthwhile change = 0.2 × between-subject SD
+  F18: MDC95 = 1.96 · √2 · TE
+  F19: HRV low flag (today's lnRMSSD < baseline mean − 1 SD over a ~10-day baseline)
+  F20: Relative strength
+  F21: Generator %TM schedule
+  F22: Fixed-increment TM progression
+banned:
+  - pattern: '\bBP\b'
+    message: 'BP is banned: write "bench press" or "blood pressure"'
+  - pattern: '\bTTE\b'
+    message: 'spell out "time to exhaustion" (TE means typical error)'
+  - pattern: '\bIF\b(?=[^.]*\bfasting\b)|\bfasting\b[^.]*\bIF\b'
+    message: 'IF means intensity factor: spell out "intermittent fasting" or use TRE'
+  - pattern: '\bHR\b(?=[^.]*\bhazard\b)|\bhazard\b[^.]*\bHR\b'
+    message: 'HR means heart rate: spell out "hazard ratio"'
+allowed_acronyms: [AASM, ECSS, IOC, ISSN, NHMRC, NSF, SRS, WHO, DOI, ID, IDs, PMC, PMID, EU, UK, US, USA]
