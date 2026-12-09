@@ -1,0 +1,15 @@
+.worktrees/
+.DS_Store
+.env
+MACHINES.md
+CLAUDE.local.md
+data/*
+!data/SOURCES.md
+/outputs/
+scratch/
+*.log
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
