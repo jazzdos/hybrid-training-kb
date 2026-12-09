@@ -1,0 +1,39 @@
+id: NT
+prefix: NT
+title: Nutrient timing, session fuelling and hydration
+export_path: Nutrition plan knowledge base/timing_fuelling_hydration.md
+questions:
+  - n: 1
+    title: Timing for strength
+    text: |
+      protein timing and the "anabolic window" (meta-analyses), protein distribution across the day, pre-sleep protein.
+  - n: 2
+    title: Endurance fuelling
+    text: |
+      - carbohydrate before sessions;
+      - carbohydrate during sessions over 60–90 min (g/h);
+      - fasted training: performance and adaptation evidence;
+      - glycogen resynthesis when sessions are close together (g/kg/h).
+  - n: 3
+    title: Concurrent-training fuelling
+    text: |
+      two sessions in a day, refuelling between them, nutrition to limit interference. (Gym KB 05 covers this briefly, so add depth, not repetition.)
+  - n: 4
+    title: Hydration
+    text: |
+      - daily needs;
+      - sweat-rate testing (the Cycling KB already has a sweat-rate formula, so cite it as a use rather than re-deriving it);
+      - sodium and hyponatraemia;
+      - hot-weather practice;
+      - simple monitoring (body mass change, urine colour).
+  - n: 5
+    title: Day-type nutrition
+    text: |
+      matching intake to each day's training (Easy/Moderate/Hard/Rest) and "fuel for the work required" frameworks. What evidence supports periodising carbohydrate by day?
+  - n: 6
+    title: Practical session nutrition
+    text: |
+      pre-training meals and snacks, gut tolerance and "gut training", caffeine timing relative to evening sleep.
+out_of_scope: >-
+  daily macro totals and supplements (task NM); energy and body composition (task NB);
+  adherence and tracking (task NA).

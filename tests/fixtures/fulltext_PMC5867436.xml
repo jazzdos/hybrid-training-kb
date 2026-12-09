@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic JATS snippet for markup-stripping tests. Not the article's real full text. -->
+<article><front><article-meta><title-group><article-title>Synthetic test article</article-title></title-group></article-meta></front>
+<body><sec><title>Results</title><p>Protein supplementation beyond total protein intakes of 1.62 g/kg/day<xref ref-type="bibr" rid="R1">12</xref> resulted in no further gains.</p>
+<table-wrap><table><tr><td>FFM</td><td>0.30 kg</td></tr></table></table-wrap></sec></body>
+<back><ref-list><ref id="R1">Reference list entry</ref></ref-list></back></article>

@@ -15,3 +15,23 @@ Agents research each question with PubMed, Scholar Gateway and the web. The
 `hkb` command fetches every cited source independently, checks citations
 and numbers against it, lints the notes against the spec, and exports the
 finished files under the spec's filenames.
+
+## Usage
+
+```bash
+uv sync
+uv run hkb card HV            # task card and paths as JSON
+uv run hkb fetch HV           # fetch every cited source into the cache
+uv run hkb check HV           # lint, cite and numbers; writes the JSON report
+uv run hkb export HV          # recheck, then write the file under the spec's name
+scripts/check.sh              # the project gate
+```
+
+Add `--draft N` to `fetch`, `lint`, `cite`, `numbers` or `check` to work on
+the section draft for question N. Exit codes: 0 clean, 1 a FAIL, 2 a usage
+or network problem.
+
+To run a task, start the `research-task` workflow
+(`.claude/workflows/research-task.js`) with
+`{"card": <output of hkb card>, "date": "YYYY-MM-DD"}`. Add
+`"only_questions": [1], "stop_after": "check"` for a smoke test.

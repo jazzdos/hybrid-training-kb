@@ -1,0 +1,45 @@
+id: SL
+prefix: SL
+title: Sleep for performance and health
+export_path: Sleep knowledge base/sleep_performance_hygiene.md
+questions:
+  - n: 1
+    title: Sleep need
+    text: |
+      - adult recommendations (AASM/SRS, National Sleep Foundation) and athletes' needs;
+      - sleep-extension studies;
+      - sleep regularity and timing, including any regularity index (give the formula).
+  - n: 2
+    title: Sleep loss and performance
+    text: |
+      effects on strength, endurance, skill, injury risk, illness, appetite and body composition (meta-analyses).
+  - n: 3
+    title: Sleep for recovery and adaptation
+    text: |
+      muscle protein synthesis and hypertrophy, hormones, immune function.
+  - n: 4
+    title: Sleep interventions and hygiene
+    text: |
+      - CBT-I;
+      - the evidence for each hygiene component;
+      - light exposure;
+      - caffeine (half-life, cut-off time);
+      - alcohol;
+      - screens;
+      - bedroom temperature (hot summer nights);
+      - naps;
+      - evening exercise and sleep (meta-analyses).
+  - n: 5
+    title: Chronotype and training time of day
+    text: |
+      diurnal variation in performance, choosing session times.
+  - n: 6
+    title: Wearable sleep tracking
+    text: |
+      validity of consumer wrist devices (e.g. Garmin) against polysomnography for total sleep time, timing and stages; the Garmin sleep score; orthosomnia. What can be trusted?
+  - n: 7
+    title: Setting the "sleep window" health floor
+    text: |
+      fixed bed and wake times, a consistency target, minimum duration. Define "sleep below personal baseline" for weekly autoregulation (e.g. a duration or regularity threshold), and how it combines with HRV (coordinate with task HV: give the sleep side).
+out_of_scope: >-
+  HRV and daily readiness markers (task HV); stress (task ME).

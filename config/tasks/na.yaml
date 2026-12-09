@@ -1,0 +1,37 @@
+id: NA
+prefix: NA
+title: Diet adherence, tracking and phase management
+export_path: Nutrition plan knowledge base/adherence_tracking_phases.md
+questions:
+  - n: 1
+    title: Diet approach and adherence
+    text: |
+      - adherence vs macro composition (meta-analyses);
+      - flexible vs rigid restraint;
+      - intermittent fasting and time-restricted eating (TRE) with training;
+      - Mediterranean-style patterns.
+  - n: 2
+    title: Food tracking
+    text: |
+      accuracy of apps, weighing and photo logging; size of under-reporting; low-burden methods (hand portions, partial tracking). What should a dashboard food log capture to be useful without being a burden?
+  - n: 3
+    title: Phase logistics across 12 months
+    text: |
+      - sequencing fat-loss / maintenance / gain blocks of 4–6 weeks;
+      - maintenance after a cut;
+      - algorithms for adjusting intake from the weight trend (e.g. kcal change per 0.1 kg/week deviation; app methods [practitioner]);
+      - preventing weight regain.
+  - n: 4
+    title: Meal planning and preparation
+    text: |
+      batch cooking, home cooking and diet quality, cost. A practical weekly structure for hybrid athletes.
+  - n: 5
+    title: Appetite regulation under heavy training
+    text: |
+      exercise effects on appetite, satiety from protein and fibre, hunger management in a deficit, eating enough on hard days.
+  - n: 6
+    title: Nutrition-specific behaviour change
+    text: |
+      self-monitoring, implementation intentions, environment design. (General habit formation belongs to task MH.)
+out_of_scope: >-
+  physiology of deficit and surplus rates (task NB); macro targets (task NM).

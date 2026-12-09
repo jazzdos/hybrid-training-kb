@@ -1,4 +1,7 @@
 default: true
 MD013: false   # line length
-MD033: false   # inline html
+MD024:
+  siblings_only: true   # every notes section repeats ### Takeaway etc.
+MD033: false   # inline html (finding anchors are HTML comments)
+MD036: false   # the spec's **Terms** and **Formulas** labels
 MD041: false   # first line heading

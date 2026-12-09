@@ -1,0 +1,34 @@
+id: SO
+prefix: SO
+title: Social connection
+export_path: Social knowledge base/social_connection.md
+questions:
+  - n: 1
+    title: Social connection and health
+    text: |
+      mortality and morbidity meta-analyses (Holt-Lunstad); loneliness vs isolation; the US Surgeon General 2023 advisory; WHO Commission on Social Connection (2025).
+  - n: 2
+    title: Dose
+    text: |
+      how much and what kind of social contact matters; quality vs quantity; frequency.
+  - n: 3
+    title: Social support and exercise adherence
+    text: |
+      - group vs solo exercise (meta-analyses);
+      - training partners and accountability;
+      - community groups (parkrun, masters swimming squads, group rides);
+      - group effects on effort.
+  - n: 4
+    title: Training time vs relationships
+    text: |
+      conflict between training and partner, family or friend time; time budgeting; combining social and training time.
+  - n: 5
+    title: Protected social time as a health floor
+    text: |
+      how to define and schedule it (minimum per week, weekends) and reconcile it with rest days and long sessions.
+  - n: 6
+    title: Social media and fitness apps
+    text: |
+      (e.g. Strava): effects on motivation, comparison and wellbeing.
+out_of_scope: >-
+  motivation theory and habits (task MH); stress (task ME).

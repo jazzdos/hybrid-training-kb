@@ -1,0 +1,32 @@
+id: SC
+prefix: SC
+title: Strongman-style training as a method and as conditioning
+export_path: Strongman knowledge base/strongman_training_conditioning.md
+questions:
+  - n: 1
+    title: Strongman training as a method for non-strongman athletes
+    text: |
+      effects on strength, power and body composition compared with traditional resistance training (RCTs and reviews).
+  - n: 2
+    title: Metabolic demands of strongman events, medleys and carries
+    text: |
+      HR, lactate, energy expenditure. Can implement circuits serve as conditioning or HIIT, and how do they compare with run/ride intervals for VO₂max?
+  - n: 3
+    title: Implement conditioning prescriptions
+    text: |
+      medleys, EMOMs, kettlebell complexes and carry intervals; work:rest; how to log them on the sRPE load scale (F11); which day type (Easy/Moderate/Hard) they count as.
+  - n: 4
+    title: "Practitioner frameworks [practitioner]"
+    text: |
+      for strongman-style and kettlebell work in general athletes, e.g. loaded-carry programming (Dan John), StrongFirst "Simple & Sinister", starter strongman templates. Cover what each prescribes and any empirical tests of it.
+  - n: 5
+    title: Testing implement performance in a block test week
+    text: |
+      carry for distance or time at a fixed load, kettlebell swing tests. Reliability (reuse F15–F18).
+  - n: 6
+    title: Interaction with endurance training
+    text: |
+      grip, trunk and lower-back fatigue from implement work, and next-day effects on runs and rides. Evidence is likely thin, so separate findings from inference.
+out_of_scope: >-
+  carry biomechanics, grip health and implement selection (task SM); interference
+  meta-analyses (Gym KB 05); HIIT physiology (Conditioning).

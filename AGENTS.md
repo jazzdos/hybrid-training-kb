@@ -9,8 +9,11 @@ rules win over anything here except the hard rules below.
 
 ## Status
 
-Design approved 2026-12-09. Nothing is built yet. Next: the `hkb` tooling
-plan, then the HV pilot, then the other 12 tasks in batches of three.
+Design approved and `hkb` tooling built on 2026-12-09
+(`docs/plans/2026-12-09-hkb-tooling.md`). Next: confirm the PubMed
+connector is on for this folder, run the HV smoke test (one question,
+`stop_after: check`), then the HV pilot, then the other 12 tasks in
+batches of three.
 
 ## Hard rules
 
@@ -30,6 +33,9 @@ plan, then the HV pilot, then the other 12 tasks in batches of three.
 - `config/`: section 5 register and the 13 task cards as data.
 - `src/hkb/`: the `hkb` command (fetch, cite, numbers, lint, export, check).
 - `.claude/workflows/research-task.js`: one task end to end.
+- `.claude/agents/`: section-researcher, section-fixer, notes-assembler
+  and notes-reviewer.
+- `scripts/check.sh`: the gate (ruff, mypy, pytest, markdownlint).
 - `docs/research/<group>/<file>.md`: the notes, with evidence logs in
   `<file>.log/`.
 - `~/data/hybrid-training-kb/reports/`: exports under the spec's filenames.
@@ -39,3 +45,5 @@ plan, then the HV pilot, then the other 12 tasks in batches of three.
 - 0001: verification tier C (scripts plus one Opus reviewer per file).
 - 0002: handoff section 5 is the term register; no GLOSSARY.md exists.
 - 0003: one research agent per question.
+- 0004: Europe PMC as the single PubMed index; Crossref for DOIs and
+  retractions.

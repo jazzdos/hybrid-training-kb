@@ -6,7 +6,6 @@ standards: ~/Documents/standards/STANDARDS.md
 
 ## Claude Code
 
-- Design approved 2026-12-09:
-  `docs/plans/2026-12-09-hybrid-training-kb-design.md` (on branch
-  `feature/hkb-tooling` until committed). Next: kit:writing-plans for the
-  `hkb` tooling, then the HV pilot.
+- Tooling plan: `docs/plans/2026-12-09-hkb-tooling.md`. Run a task with
+  the `research-task` workflow, passing `uv run hkb card <ID>` as
+  `args.card`. Run `scripts/check.sh` before committing.
