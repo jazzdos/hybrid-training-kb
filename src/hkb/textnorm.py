@@ -9,6 +9,9 @@ from decimal import Decimal, InvalidOperation
 _DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2212"), "-")
 _QUOTES = {ord("\u2018"): "'", ord("\u2019"): "'", ord("\u201c"): '"', ord("\u201d"): '"'}
 _MIDDLE_DOT_DECIMAL = re.compile(r"(?<=\d)\u00b7(?=\d)")
+# The PubMed tool renders subscripts as _2_ and superscripts as ^2^; Europe
+# PMC text has neither, so containment checks drop the markers.
+_SUB_SUP_MARKUP = re.compile(r"[_^]")
 
 _NUMBER = re.compile(
     r"(?<![A-Za-z0-9_.])(?<![A-Za-z]-)"
@@ -34,8 +37,8 @@ def normalise(text: str) -> str:
 
 
 def squash(text: str) -> str:
-    """Normalise, drop all whitespace and casefold, for containment checks."""
-    return re.sub(r"\s+", "", normalise(text)).casefold()
+    """Normalise, drop whitespace and _ ^ sub/superscript markers, casefold."""
+    return re.sub(r"\s+", "", _SUB_SUP_MARKUP.sub("", normalise(text))).casefold()
 
 
 def canonical(token: str) -> str:

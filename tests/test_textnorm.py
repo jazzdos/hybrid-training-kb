@@ -42,3 +42,9 @@ def test_extract_years_ignores_grouped_quantities() -> None:
 
 def test_extract_years() -> None:
     assert extract_years("Morton et al. 2018, PMID 28698222, 1.62") == {"2018"}
+
+
+def test_squash_drops_pubmed_sub_and_superscript_markup() -> None:
+    assert squash("and modestly increased VO_2_max_.") == squash("and modestly increased VO 2 max.")
+    assert squash("1.6 g·kg^-1^·d^-1^") == squash("1.6 g·kg -1 ·d -1")
+    assert squash("I^2^ = 62.2%") == squash("I 2 = 62.2%")

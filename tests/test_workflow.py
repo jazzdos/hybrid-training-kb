@@ -22,11 +22,13 @@ async function agent(prompt, opts) {
   const label = opts.label
   if (label.startsWith('research')) return { question: 1, findings: 3, searches: 9, fail_lines_left: [], gaps: [], summary: 'ok' }
   if (label.startsWith('check') || label.startsWith('recheck')) {
+    if ((scenario.null_labels || []).includes(label)) return null
     const failing = scenario.failing.includes(label)
     return {
       fetch_exit: 0, fetch_summary: '', check_exit: failing ? 1 : 0,
       counts: { fail: failing ? 1 : 0, warn: 0, findings: 3, pass: 3, uncheckable: 0, numbers_fail: 0 },
       fail_lines: failing ? ['FAIL lint L1-title: x'] : [], uncheckable_lines: [],
+      secondary_pass_lines: (scenario.secondary_pass || {})[label] || [],
     }
   }
   if (label.startsWith('fix')) return { fixed: 1, downgraded: 0, removed: 0, fail_lines_left: [], not_applied: label.startsWith('fix:final') ? scenario.not_applied : [], should_fix_gaps: label === 'fix:final:r1' ? scenario.should_fix_gaps : [], summary: 'ok' }
@@ -90,6 +92,8 @@ def run(
     verify_problems: list[dict[str, str]] | None = None,
     should_fix_gaps: list[str] | None = None,
     verify_null: bool = False,
+    secondary_pass: dict[str, list[str]] | None = None,
+    null_labels: list[str] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     script = tmp_path / "harness.mjs"
     script.write_text(wrapped() + HARNESS, encoding="utf-8")
@@ -104,6 +108,8 @@ def run(
         "verify_problems": verify_problems or [],
         "should_fix_gaps": should_fix_gaps or [],
         "verify_null": verify_null,
+        "secondary_pass": secondary_pass or {},
+        "null_labels": null_labels or [],
     }
     out = subprocess.run(
         [node(), str(script), json.dumps(scenario)], capture_output=True, text=True
@@ -159,7 +165,7 @@ def test_fix_rounds_are_capped_at_two(tmp_path: Path) -> None:
     labels, data = run(tmp_path, failing=["check:q2", "recheck:q2:r1", "recheck:q2:r2"])
     assert "fix:q2:r2" in labels and "fix:q2:r3" not in labels
     assert not any(label.startswith("fix:q1") for label in labels)
-    assert labels[-4:] == ["assemble", "check:final", "review", "export"]
+    assert labels[-4:] == ["check:final", "review", "check:closeout", "export"]
     assert data["result"]["exported"] is True
     models = {c["label"]: c["model"] for c in data["calls"]}
     assert models["review"] == "opus" and models["check:q1"] == "haiku"
@@ -169,12 +175,12 @@ def test_must_fix_items_get_a_fix_round(tmp_path: Path) -> None:
     item = {"where": "HV-1-01", "problem": "p", "evidence": "e", "fix": "f"}
     labels, _ = run(tmp_path, must_fix=[item])
     assert labels[-7:] == [
-        "assemble",
         "check:final",
         "review",
         "fix:final:r1",
         "recheck:final:r1",
         "verify",
+        "check:closeout",
         "export",
     ]
 
@@ -257,7 +263,7 @@ def test_section_fix_prompt_has_no_snapshot_line(tmp_path: Path) -> None:
 def test_verify_problems_get_one_more_fix_round(tmp_path: Path) -> None:
     problem = {"where": "HV-1-02", "problem": "p-verify", "evidence": "e", "fix": "f"}
     labels, data = run(tmp_path, must_fix=[ITEM], verify_problems=[problem])
-    assert labels[-4:] == ["verify", "fix:final:v1", "recheck:final:v1", "export"]
+    assert labels[-5:] == ["verify", "fix:final:v1", "recheck:final:v1", "check:closeout", "export"]
     calls = {c["label"]: c for c in data["calls"]}
     assert calls["verify"]["model"] == "opus"
     assert calls["verify"]["agentType"] == "notes-reviewer"
@@ -283,7 +289,7 @@ def test_no_export_when_the_verify_fix_fails_its_recheck(tmp_path: Path) -> None
 def test_no_verify_without_a_final_fix_round(tmp_path: Path) -> None:
     labels, data = run(tmp_path)
     assert "verify" not in labels
-    assert labels[-4:] == ["assemble", "check:final", "review", "export"]
+    assert labels[-4:] == ["check:final", "review", "check:closeout", "export"]
     assert data["result"]["verify"] is None
 
 
@@ -309,3 +315,49 @@ def test_should_fix_gaps_stay_out_of_the_export_list(tmp_path: Path) -> None:
     assert "HV-1-01: declined" in prompt
     assert "HV-1-05" not in prompt and "2 reviewer should-fix item(s)" in prompt
     assert data["result"]["should_fix_gaps"] == gaps
+
+
+N5_LINE = "INFO numbers N5-secondary-pass line 9 [HV-1-02]: tagged [secondary], but x"
+
+
+def test_closeout_check_runs_before_export(tmp_path: Path) -> None:
+    labels, data = run(
+        tmp_path, must_fix=[{"where": "w", "problem": "p", "evidence": "e", "fix": "f"}]
+    )
+    assert labels.index("check:closeout") < labels.index("export")
+    assert "fix:closeout" not in labels
+    assert data["result"]["exported"] is True
+
+
+def test_stale_secondary_lines_get_one_closeout_fix(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, secondary_pass={"check:closeout": [N5_LINE]})
+    i = labels.index("fix:closeout")
+    assert labels[i - 1] == "check:closeout" and labels[i + 1] == "recheck:closeout"
+    assert labels[-1] == "export"
+    prompt = next(c["prompt"] for c in data["calls"] if c["label"] == "fix:closeout")
+    assert N5_LINE in prompt and "[secondary]" in prompt and "hkb fetch" in prompt
+
+
+def test_closeout_fail_lines_get_a_fix_and_then_export(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, failing=["check:closeout"])
+    assert ["check:closeout", "fix:closeout", "recheck:closeout", "export"] == labels[-4:]
+    assert data["result"]["exported"] is True
+
+
+def test_no_export_when_the_closeout_recheck_fails(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, failing=["check:closeout", "recheck:closeout"])
+    assert "export" not in labels
+    assert data["result"]["stopped_after"] == "close-out"
+    assert data["result"]["exported"] is False
+
+
+def test_no_export_when_the_closeout_check_returns_null(tmp_path: Path) -> None:
+    labels, data = run(tmp_path, null_labels=["check:closeout"])
+    assert labels[-1] == "check:closeout" and "export" not in labels
+    assert "fix:closeout" not in labels
+    assert data["result"]["stopped_after"] == "close-out"
+    assert data["result"]["exported"] is False
+
+
+def test_check_prompt_collects_n5_lines() -> None:
+    assert "N5-secondary-pass" in source() and "secondary_pass_lines" in source()

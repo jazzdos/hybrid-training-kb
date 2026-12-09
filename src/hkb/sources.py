@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import html
 import io
 import json
 import re
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -245,12 +246,20 @@ def fetch_one(ref: SourceRef, http: Http) -> Record:
         return _record(key, status="error", error=f"{type(exc).__name__}: {exc}")
 
 
+def _with_url_records(refs: Iterable[SourceRef]) -> Iterator[SourceRef]:
+    """Each source, then a URL-only copy when it has a URL besides its PMID or DOI."""
+    for ref in refs:
+        yield ref
+        if ref.url_key is not None and ref.url_key != ref.key:
+            yield dataclasses.replace(ref, pmid=None, doi=None)
+
+
 def fetch_sources(
     refs: Iterable[SourceRef], cache: SourceCache, http: Http, refresh: bool = False
 ) -> dict[str, int]:
     counts = {"ok": 0, "not_found": 0, "error": 0, "cached": 0}
     seen: set[str] = set()
-    for ref in refs:
+    for ref in _with_url_records(refs):
         if ref.key in seen:
             continue
         seen.add(ref.key)

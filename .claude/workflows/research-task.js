@@ -62,7 +62,7 @@ const COUNTS = {
 }
 const CHECK_SCHEMA = {
   type: 'object',
-  properties: { fetch_exit: INT, fetch_summary: STR, check_exit: INT, counts: COUNTS, fail_lines: LINES, uncheckable_lines: LINES },
+  properties: { fetch_exit: INT, fetch_summary: STR, check_exit: INT, counts: COUNTS, fail_lines: LINES, uncheckable_lines: LINES, secondary_pass_lines: LINES },
   required: ['fetch_exit', 'check_exit', 'counts', 'fail_lines', 'uncheckable_lines'],
 }
 const FIX_SCHEMA = {
@@ -154,7 +154,7 @@ function checkPrompt(target) {
     `1. uv run hkb fetch ${ID}${flagFor(target)}`,
     '   If it exits with code 2 (network errors), run it once more.',
     `2. uv run hkb check ${ID}${flagFor(target)}`,
-    'Report the exit code of each command. Copy every output line that starts with "FAIL" into fail_lines, and every line that contains "N4-uncheckable" into uncheckable_lines, verbatim.',
+    'Report the exit code of each command. Copy every output line that starts with "FAIL" into fail_lines, every line that contains "N4-uncheckable" into uncheckable_lines, and every line that contains "N5-secondary-pass" into secondary_pass_lines, verbatim.',
     `Take counts from the "counts:" line of the check output (the same counts are in ${report}).`,
   ].join('\n')
 }
@@ -248,6 +248,27 @@ function exportPrompt(check, review) {
   ]
     .filter(Boolean)
     .join('\n\n')
+}
+
+function closeoutPrompt(check) {
+  const parts = [
+    `Task ${ID}, close-out fix. File: ${P.notes}. Evidence log: ${P.log_dir}/ (every q<n>.jsonl). Source cache: ${P.sources_dir}.`,
+    'A fresh `hkb fetch` has just run, so sources that timed out earlier may now be cached and checked. Fix only what is listed below and change nothing else. Do not run `hkb fetch`.',
+  ]
+  if (check.fail_lines.length) {
+    parts.push(
+      `FAIL lines from \`uv run hkb check ${ID}\`:\n${check.fail_lines.join('\n')}\nWhere a quote differs from the fetched text only in formatting, rewrite it in the fetched text's form with the same words.`,
+    )
+  }
+  const stale = check.secondary_pass_lines || []
+  if (stale.length) {
+    parts.push(
+      `These findings are tagged [secondary], but their quotes and numbers now pass against the fetched text:\n${stale.join('\n')}\nFor each one: if the finding reports what its cited source itself says, remove [secondary] from the bullet and "secondary" from its log row's tags, and delete its S-anchored Gaps line; keep any real caveat on that line (for example "abstract only") as a plain Gaps line with no S anchor and no fetch claim. If it genuinely reports something second-hand (for example a primary study's number seen through a review), keep the tag and the S anchor and delete only stale fetch or timeout wording. List every finding ID you changed in changed.`,
+    )
+  }
+  parts.push(`Then rerun \`uv run hkb check ${ID}\` and return what is left.`)
+  parts.push(scratchLine('fix-closeout'))
+  return parts.join('\n\n')
 }
 
 const runCheck = (target, label, phaseTitle) =>
@@ -443,6 +464,62 @@ if (final.rounds === 0) {
 }
 
 phase(PHASES.export)
+let closeoutFix = null
+const closeout = await runCheck(null, 'check:closeout', PHASES.export)
+if (!closeout) {
+  log('The close-out check did not return; stopping before export so the notes are not shipped without a fresh fetch and check.')
+  return {
+    task: ID,
+    stopped_after: 'close-out',
+    sections,
+    assembled,
+    review,
+    final_check: final.check,
+    exported: false,
+    fixes: final.fixes,
+    verify,
+    verify_fix: verifyFix,
+    not_applied: notApplied,
+    should_fix_gaps: shouldFixGaps,
+  }
+}
+final.check = closeout
+const staleSecondary = closeout.secondary_pass_lines || []
+if (closeout.check_exit !== 0 || staleSecondary.length) {
+  closeoutFix = await agent(closeoutPrompt(closeout), {
+    label: 'fix:closeout',
+    phase: PHASES.export,
+    agentType: 'section-fixer',
+    model: 'sonnet',
+    effort: 'high',
+    schema: FIX_SCHEMA,
+  })
+  if (closeoutFix && closeoutFix.not_applied && closeoutFix.not_applied.length) {
+    log(`close-out fix: ${closeoutFix.not_applied.length} item(s) not applied: ${closeoutFix.not_applied.join(' | ')}`)
+    notApplied.push(...closeoutFix.not_applied)
+  }
+  final.check = await runCheck(null, 'recheck:closeout', PHASES.export)
+  if (!final.check || final.check.check_exit !== 0) {
+    log('FAIL lines remain after the close-out fix; not exporting.')
+    return {
+      task: ID,
+      stopped_after: 'close-out',
+      sections,
+      assembled,
+      review,
+      final_check: final.check,
+      exported: false,
+      fixes: final.fixes,
+      verify,
+      verify_fix: verifyFix,
+      closeout_fix: closeoutFix,
+      not_applied: notApplied,
+      should_fix_gaps: shouldFixGaps,
+      fail_lines: final.check ? final.check.fail_lines : [],
+    }
+  }
+}
+
 const exported = await agent(exportPrompt(final.check, review), {
   label: 'export',
   phase: PHASES.export,
@@ -460,6 +537,7 @@ return {
   fixes: final.fixes,
   verify,
   verify_fix: verifyFix,
+  closeout_fix: closeoutFix,
   not_applied: notApplied,
   should_fix_gaps: shouldFixGaps,
   fail_lines_left: failLinesLeft,

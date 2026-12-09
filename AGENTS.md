@@ -15,7 +15,10 @@ on 2026-12-09, and the pilot tuning in
 `docs/plans/2026-12-09-pilot-tuning.md` followed, with synthesis tags on
 HV 6, SM 7, MO 7, SL 7, SO 5 and MH 7. Next: finish HV (verify the final
 fixes, close the should-fix gaps, re-export, commit), then run the other
-12 tasks in batches of three.
+12 tasks in batches of three. Checker tuning after batch 3
+(`docs/plans/2026-12-09-checker-tuning.md`): quote matching ignores PubMed
+sub/superscript markup, URL records back up PMID and DOI quotes, and a
+close-out step clears stale [secondary] tags before export.
 
 ## Hard rules
 

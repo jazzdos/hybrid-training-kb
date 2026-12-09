@@ -39,7 +39,22 @@ def row_1_with(**changes: Any) -> dict[str, Any]:
 
 
 def test_good(tmp_path: Path) -> None:
-    assert run(tmp_path) == ({"HV-1-01": "PASS", "HV-2-01": "PASS"}, [])
+    assert run(tmp_path) == ({"HV-1-01": "PASS", "HV-2-01": "PASS"}, ["N5-secondary-pass"])
+
+
+def test_secondary_finding_that_passes_gets_an_n5_info_line(tmp_path: Path) -> None:
+    write_rows(tmp_path / "q.jsonl", [ROW_1, ROW_2])
+    loaded, _ = load_rows([tmp_path / "q.jsonl"], "HV")
+    cache = SourceCache(tmp_path / "cache")
+    cache.put(morton_record())
+    issues, _ = check_numbers(GOOD_NOTES, loaded, cache)
+    n5 = [i for i in issues if i.code == "N5-secondary-pass"]
+    assert [(i.level, i.finding) for i in n5] == [("INFO", "HV-2-01")]
+
+
+def test_unfetched_secondary_finding_gets_no_n5_line(tmp_path: Path) -> None:
+    _, codes = run(tmp_path, fetched=False)
+    assert "N5-secondary-pass" not in codes
 
 
 def test_number_not_in_quote(tmp_path: Path) -> None:
@@ -57,7 +72,7 @@ def test_unicode_minus_in_claim_and_quote(tmp_path: Path) -> None:
         "was reduced with increasing age (\u22120.01 kg (\u22120.02,\u22120.00), p=0.002)"
     )
     statuses, codes = run(tmp_path, notes=notes, rows=[ROW_1, ROW_2, age])
-    assert statuses["HV-1-02"] == "PASS" and codes == []
+    assert statuses["HV-1-02"] == "PASS" and codes == ["N5-secondary-pass"]
 
 
 def test_quote_not_in_abstract_fails(tmp_path: Path) -> None:
@@ -109,7 +124,7 @@ def test_derived_row_checks_inputs(tmp_path: Path) -> None:
     statuses, codes = run(
         tmp_path, notes=DERIVED_NOTES, rows=[ROW_1, derived_row(["0.75", "0.30"])]
     )
-    assert statuses["HV-2-01"] == "PASS" and codes == []
+    assert statuses["HV-2-01"] == "PASS" and codes == ["N5-secondary-pass"]
     statuses, codes = run(
         tmp_path, notes=DERIVED_NOTES, rows=[ROW_1, derived_row(["0.80", "0.30"])]
     )
@@ -121,3 +136,56 @@ def test_reported_row_cannot_state_a_derived_number(tmp_path: Path) -> None:
         tmp_path, notes=DERIVED_NOTES, rows=[ROW_1, derived_row([], kind="reported")]
     )
     assert statuses["HV-2-01"] == "FAIL" and "N1-numbers" in codes
+
+
+def test_pubmed_markup_in_quote_matches_plain_fetched_text(tmp_path: Path) -> None:
+    record = morton_record()
+    record["abstract"] += " Training also modestly increased VO 2 max."
+    row = copy.deepcopy(ROW_1)
+    row["sources"][0]["quote"] += " ... Training also modestly increased VO_2_max_."
+    statuses, codes = run(tmp_path, rows=[row, ROW_2], record=record)
+    assert statuses["HV-1-01"] == "PASS" and "N2-quote" not in codes
+
+
+PDF_URL = "https://example.org/statement.pdf"
+PDF_SENTENCE = "Adults should sleep 7 or more hours per night on a regular basis."
+
+
+def pdf_row() -> dict[str, Any]:
+    row = copy.deepcopy(ROW_1)
+    row["sources"][0]["url"] = PDF_URL
+    row["sources"][0]["quote"] += " ... " + PDF_SENTENCE
+    return row
+
+
+def pdf_record(key: str) -> dict[str, Any]:
+    record = morton_record()
+    record.update(
+        key=key,
+        source_url=PDF_URL,
+        pmid=None,
+        doi=None,
+        abstract="",
+        page_text=record["abstract"] + " " + PDF_SENTENCE,
+    )
+    return record
+
+
+def test_quote_found_in_the_url_record_passes(tmp_path: Path) -> None:
+    write_rows(tmp_path / "q.jsonl", [pdf_row(), ROW_2])
+    loaded, problems = load_rows([tmp_path / "q.jsonl"], "HV")
+    assert problems == []
+    url_key = loaded[0].sources[0].url_key
+    assert url_key is not None
+    cache = SourceCache(tmp_path / "cache")
+    cache.put(morton_record())
+    cache.put(pdf_record(url_key))
+    issues, results = check_numbers(GOOD_NOTES, loaded, cache)
+    statuses = {r.id: r.status for r in results}
+    assert statuses["HV-1-01"] == "PASS"
+    assert "N2-quote" not in [i.code for i in issues]
+
+
+def test_quote_missing_from_both_records_still_fails(tmp_path: Path) -> None:
+    statuses, codes = run(tmp_path, rows=[pdf_row(), ROW_2])
+    assert statuses["HV-1-01"] == "FAIL" and "N2-quote" in codes

@@ -69,6 +69,11 @@ def check_numbers(
         for ref in row.sources:
             quoted |= extract_numbers(ref.quote)
             status, note = _quote_status(ref, cache.get(ref.key))
+            if status != PASS and ref.url_key is not None and ref.url_key != ref.key:
+                # The quote may come from a hosted copy (a PDF) logged as the URL.
+                alt, _ = _quote_status(ref, cache.get(ref.url_key))
+                if alt == PASS:
+                    status, note = PASS, ""
             statuses.append(status)
             if note:
                 notes.append(note)
@@ -98,5 +103,12 @@ def check_numbers(
             issues.append(_issue(INFO, "N4-uncheckable", "; ".join(notes), bullet.line, row.id))
         else:
             status = PASS
+            if "secondary" in row.tags:
+                message = (
+                    "tagged [secondary], but its quotes and numbers passed against the "
+                    "fetched text; keep the tag only if the finding reports something "
+                    "second-hand"
+                )
+                issues.append(_issue(INFO, "N5-secondary-pass", message, bullet.line, row.id))
         results.append(RowResult(row.id, status, tuple(notes)))
     return issues, results

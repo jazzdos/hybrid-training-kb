@@ -1,8 +1,9 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 
-from hkb.evidence import load_rows
+from hkb.evidence import SourceRef, load_rows
 from tests.conftest import ROW_1, ROW_2, write_rows
 
 
@@ -97,3 +98,14 @@ def test_loads_valid_derived_row_and_digit_year(tmp_path: Path) -> None:
     assert rows[1].inputs == ("HV-1-01",)
     assert rows[1].derivation == "a / b"
     assert rows[1].sources[0].year == 2017
+
+
+def test_url_key() -> None:
+    url = "https://example.org/guideline.pdf"
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:16]
+    both = SourceRef("25979105", None, url, None, None, None, "q", "abstract")
+    assert both.key == "pmid:25979105" and both.url_key == f"url:{digest}"
+    web = SourceRef(None, None, url, None, None, None, "q", url)
+    assert web.key == web.url_key == f"url:{digest}"
+    plain = SourceRef("25979105", None, None, None, None, None, "q", "abstract")
+    assert plain.url_key is None

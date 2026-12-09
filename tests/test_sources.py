@@ -206,3 +206,18 @@ def test_write_sources_md_rows_have_no_bare_url(tmp_path: Path) -> None:
     assert len(url_cells) == 3
     assert all(cell.startswith("<") and cell.endswith(">") for cell in url_cells), url_cells
     assert f"| doi:10.1/x | <https://doi.org/10.1/x> | <{wiley}> |" in text
+
+
+def test_fetch_sources_also_fetches_the_url_of_a_pmid_source(tmp_path: Path) -> None:
+    cache = SourceCache(tmp_path)
+    both = ref(pmid="28698222", url="https://example.org/guideline.html")
+    assert fetch_sources([both], cache, make_http()) == {
+        "ok": 2,
+        "not_found": 0,
+        "error": 0,
+        "cached": 0,
+    }
+    assert both.url_key is not None
+    page = cache.get(both.url_key)
+    assert page is not None and "7 or more hours" in page["page_text"]
+    assert fetch_sources([both], cache, make_http())["cached"] == 2

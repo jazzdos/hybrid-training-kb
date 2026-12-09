@@ -28,13 +28,19 @@ class SourceRef:
     locator: str
 
     @property
+    def url_key(self) -> str | None:
+        """Cache key of the URL record, or None when the source has no URL."""
+        if not self.url:
+            return None
+        return "url:" + hashlib.sha1(self.url.encode("utf-8")).hexdigest()[:16]
+
+    @property
     def key(self) -> str:
         if self.pmid:
             return f"pmid:{self.pmid}"
         if self.doi:
             return f"doi:{self.doi.lower()}"
-        url = self.url or ""
-        return "url:" + hashlib.sha1(url.encode("utf-8")).hexdigest()[:16]
+        return self.url_key or "url:" + hashlib.sha1(b"").hexdigest()[:16]
 
 
 @dataclass(frozen=True)
