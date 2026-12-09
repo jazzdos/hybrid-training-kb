@@ -1,4 +1,11 @@
-from hkb.textnorm import canonical, extract_numbers, extract_years, normalise, squash
+from hkb.textnorm import (
+    canonical,
+    extract_numbers,
+    extract_years,
+    normalise,
+    spaced_negatives,
+    squash,
+)
 
 
 def test_normalise_dashes_and_middle_dot() -> None:
@@ -48,3 +55,15 @@ def test_squash_drops_pubmed_sub_and_superscript_markup() -> None:
     assert squash("and modestly increased VO_2_max_.") == squash("and modestly increased VO 2 max.")
     assert squash("1.6 g·kg^-1^·d^-1^") == squash("1.6 g·kg -1 ·d -1")
     assert squash("I^2^ = 62.2%") == squash("I 2 = 62.2%")
+
+
+def test_spaced_negatives() -> None:
+    assert spaced_negatives("the mean effect was - 0.94 (95 %CI: -1.45 - -0.43)") == {"-0.94"}
+    text = "g = \u2212 0.35 (95% CI \u2212 0.55, \u2212 0.14)"
+    assert spaced_negatives(text) == {"-0.35", "-0.55", "-0.14"}
+    assert spaced_negatives("-0.94 and 1.6-2.2") == set()
+
+
+def test_finding_ids_are_not_numbers() -> None:
+    assert extract_numbers("see ME-2-04 and MH-3-15 (HV-1)") == set()
+    assert extract_numbers("2-4 sets in SO-1-17") == {"2", "4"}

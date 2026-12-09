@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from hkb.evidence import LogRow, SourceRef
-from hkb.notes import Bullet, parse
+from hkb.notes import GAP_ANCHOR_RE, Bullet, parse
 from hkb.report import FAIL, INFO, Issue, RowResult
 from hkb.sources import SourceCache
-from hkb.textnorm import extract_numbers, normalise, squash
+from hkb.textnorm import extract_numbers, normalise, spaced_negatives, squash
 
 PASS = "PASS"
 UNCHECKABLE = "UNCHECKABLE"
+# A Gaps line that blames a failed fetch marks a [secondary] tag used as a
+# timeout workaround, which a later passing check makes stale.
+_FETCH_FAILURE = re.compile(r"fetch|timed?[ -]?out|\b503\b|could not be reached", re.I)
 
 
 def _issue(level: str, code: str, message: str, line: int, fid: str) -> Issue:
@@ -27,6 +31,19 @@ def _bullets(text: str) -> dict[str, Bullet]:
         for bullet in block.bullets:
             if bullet.anchor:
                 out[bullet.anchor] = bullet
+    return out
+
+
+def _gap_lines(text: str) -> dict[str, str]:
+    """Each S-anchored finding ID mapped to the text of its Gaps line."""
+    out: dict[str, str] = {}
+    for section in parse(text).numbered:
+        block = section.block("Gaps")
+        if block is None:
+            continue
+        for line in block.text.splitlines():
+            for fid in GAP_ANCHOR_RE.findall(line):
+                out[fid] = line
     return out
 
 
@@ -57,6 +74,7 @@ def check_numbers(
     text: str, rows: list[LogRow], cache: SourceCache
 ) -> tuple[list[Issue], list[RowResult]]:
     bullets = _bullets(text)
+    gap_lines = _gap_lines(text)
     issues: list[Issue] = []
     results: list[RowResult] = []
     for row in rows:
@@ -67,7 +85,7 @@ def check_numbers(
         notes: list[str] = []
         quoted: set[str] = set()
         for ref in row.sources:
-            quoted |= extract_numbers(ref.quote)
+            quoted |= extract_numbers(ref.quote) | spaced_negatives(ref.quote)
             status, note = _quote_status(ref, cache.get(ref.key))
             if status != PASS and ref.url_key is not None and ref.url_key != ref.key:
                 # The quote may come from a hosted copy (a PDF) logged as the URL.
@@ -103,11 +121,11 @@ def check_numbers(
             issues.append(_issue(INFO, "N4-uncheckable", "; ".join(notes), bullet.line, row.id))
         else:
             status = PASS
-            if "secondary" in row.tags:
+            if "secondary" in row.tags and _FETCH_FAILURE.search(gap_lines.get(row.id, "")):
                 message = (
-                    "tagged [secondary], but its quotes and numbers passed against the "
-                    "fetched text; keep the tag only if the finding reports something "
-                    "second-hand"
+                    "tagged [secondary] and its Gaps line says a source could not be "
+                    "fetched, but its quotes and numbers now pass against the fetched "
+                    "text; remove the tag unless the finding reports something second-hand"
                 )
                 issues.append(_issue(INFO, "N5-secondary-pass", message, bullet.line, row.id))
         results.append(RowResult(row.id, status, tuple(notes)))

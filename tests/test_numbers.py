@@ -8,6 +8,10 @@ from hkb.sources import SourceCache
 from tests.conftest import GOOD_NOTES, ROW_1, ROW_2, morton_record, write_rows
 
 SECTION_2_CLAIM = "In trained people the fat-free mass effect was 0.75 kg (Morton et al. 2018)."
+FETCH_GAP_NOTES = GOOD_NOTES.replace(
+    "The 0.75 kg figure is checked against the abstract only.",
+    "The Morton 2018 record could not be fetched by the checker (read timeout).",
+)
 AGE_BULLET = (
     "- Each extra year of age cut the fat-free mass gain by \u22120.01 kg. [Moderate] "
     "(Morton et al. 2018, [PMID 28698222](https://pubmed.ncbi.nlm.nih.gov/28698222/)) "
@@ -39,7 +43,7 @@ def row_1_with(**changes: Any) -> dict[str, Any]:
 
 
 def test_good(tmp_path: Path) -> None:
-    assert run(tmp_path) == ({"HV-1-01": "PASS", "HV-2-01": "PASS"}, ["N5-secondary-pass"])
+    assert run(tmp_path) == ({"HV-1-01": "PASS", "HV-2-01": "PASS"}, [])
 
 
 def test_secondary_finding_that_passes_gets_an_n5_info_line(tmp_path: Path) -> None:
@@ -47,14 +51,42 @@ def test_secondary_finding_that_passes_gets_an_n5_info_line(tmp_path: Path) -> N
     loaded, _ = load_rows([tmp_path / "q.jsonl"], "HV")
     cache = SourceCache(tmp_path / "cache")
     cache.put(morton_record())
-    issues, _ = check_numbers(GOOD_NOTES, loaded, cache)
+    issues, _ = check_numbers(FETCH_GAP_NOTES, loaded, cache)
     n5 = [i for i in issues if i.code == "N5-secondary-pass"]
     assert [(i.level, i.finding) for i in n5] == [("INFO", "HV-2-01")]
 
 
 def test_unfetched_secondary_finding_gets_no_n5_line(tmp_path: Path) -> None:
-    _, codes = run(tmp_path, fetched=False)
+    _, codes = run(tmp_path, notes=FETCH_GAP_NOTES, fetched=False)
     assert "N5-secondary-pass" not in codes
+
+
+def test_second_hand_secondary_finding_gets_no_n5_line(tmp_path: Path) -> None:
+    statuses, codes = run(tmp_path)
+    assert statuses["HV-2-01"] == "PASS" and "N5-secondary-pass" not in codes
+
+
+def minus_case(tmp_path: Path, source_text: str) -> tuple[dict[str, str], list[str]]:
+    record = morton_record()
+    record["abstract"] += " " + source_text
+    row = copy.deepcopy(ROW_1)
+    row["sources"][0]["quote"] += " ... " + source_text
+    notes = GOOD_NOTES.replace(
+        "1863 participants. [Moderate]",
+        "1863 participants. Older adults had a mean effect of -0.94. [Moderate]",
+        1,
+    )
+    return run(tmp_path, notes=notes, rows=[row, ROW_2], record=record)
+
+
+def test_claim_may_close_up_a_spaced_minus_in_the_quote(tmp_path: Path) -> None:
+    statuses, codes = minus_case(tmp_path, "Older adults had a mean effect of - 0.94.")
+    assert statuses["HV-1-01"] == "PASS" and "N1-numbers" not in codes
+
+
+def test_claim_cannot_add_a_minus_the_quote_lacks(tmp_path: Path) -> None:
+    statuses, codes = minus_case(tmp_path, "Older adults had a mean effect of 0.94.")
+    assert statuses["HV-1-01"] == "FAIL" and "N1-numbers" in codes
 
 
 def test_number_not_in_quote(tmp_path: Path) -> None:
@@ -72,7 +104,7 @@ def test_unicode_minus_in_claim_and_quote(tmp_path: Path) -> None:
         "was reduced with increasing age (\u22120.01 kg (\u22120.02,\u22120.00), p=0.002)"
     )
     statuses, codes = run(tmp_path, notes=notes, rows=[ROW_1, ROW_2, age])
-    assert statuses["HV-1-02"] == "PASS" and codes == ["N5-secondary-pass"]
+    assert statuses["HV-1-02"] == "PASS" and codes == []
 
 
 def test_quote_not_in_abstract_fails(tmp_path: Path) -> None:
@@ -99,7 +131,7 @@ def test_quote_missing_from_full_text_fails(tmp_path: Path) -> None:
 
 
 def test_unfetched_source_is_uncheckable(tmp_path: Path) -> None:
-    statuses, codes = run(tmp_path, fetched=False)
+    statuses, codes = run(tmp_path, notes=FETCH_GAP_NOTES, fetched=False)
     assert set(statuses.values()) == {"UNCHECKABLE"} and codes.count("N4-uncheckable") == 2
 
 
@@ -124,7 +156,7 @@ def test_derived_row_checks_inputs(tmp_path: Path) -> None:
     statuses, codes = run(
         tmp_path, notes=DERIVED_NOTES, rows=[ROW_1, derived_row(["0.75", "0.30"])]
     )
-    assert statuses["HV-2-01"] == "PASS" and codes == ["N5-secondary-pass"]
+    assert statuses["HV-2-01"] == "PASS" and codes == []
     statuses, codes = run(
         tmp_path, notes=DERIVED_NOTES, rows=[ROW_1, derived_row(["0.80", "0.30"])]
     )

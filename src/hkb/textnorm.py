@@ -6,6 +6,8 @@ import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
 
+from hkb.config import TASK_IDS
+
 _DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2212"), "-")
 _QUOTES = {ord("\u2018"): "'", ord("\u2019"): "'", ord("\u201c"): '"', ord("\u201d"): '"'}
 _MIDDLE_DOT_DECIMAL = re.compile(r"(?<=\d)\u00b7(?=\d)")
@@ -19,6 +21,11 @@ _NUMBER = re.compile(
     r"(?![A-Za-z0-9_])"
 )
 _YEAR = re.compile(r"(?<![\w.,])(?:19|20)\d{2}(?!\w|,\d|\.\d)")
+# Europe PMC often renders a minus sign as "- 0.94", with a space; a
+# finding may close it up as -0.94.
+_SPACED_MINUS = re.compile(
+    r"(?<![\w.])-\s+(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![A-Za-z0-9_])"
+)
 _STRIP_BEFORE_NUMBERS = (
     re.compile(r"<!--.*?-->", re.S),
     re.compile(r"`[^`]*`"),
@@ -26,6 +33,7 @@ _STRIP_BEFORE_NUMBERS = (
     re.compile(r"95\s*%\s*(?:CI|CrI|confidence interval|credible interval)", re.I),
     re.compile(r"\b(?:Gym\s+)?KB\s+\d+\b"),
     re.compile(r"\b(?:sections?|questions?|tasks?)\s+\d+(?:\s*(?:,|and|to)\s*\d+)*", re.I),
+    re.compile(rf"\b(?:{'|'.join(TASK_IDS)})-\d+-\d+\b"),
 )
 
 
@@ -60,6 +68,11 @@ def _stripped(text: str) -> str:
 def extract_numbers(text: str) -> set[str]:
     t = _stripped(text)
     return {canonical(sign + number) for sign, number in _NUMBER.findall(t)}
+
+
+def spaced_negatives(text: str) -> set[str]:
+    """Negative readings of numbers written with a space after the minus, as in '- 0.94'."""
+    return {canonical("-" + number) for number in _SPACED_MINUS.findall(_stripped(text))}
 
 
 def extract_years(text: str) -> set[str]:

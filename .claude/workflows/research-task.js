@@ -229,9 +229,17 @@ function verifyPrompt(review, fixes) {
   ].join('\n\n')
 }
 
-function exportPrompt(check, review) {
+function checksLine(check, review) {
   const c = check.counts
-  const line = `Checks: ${c.findings} findings, ${c.pass} PASS, ${c.uncheckable} UNCHECKABLE (${review.uncheckable_confirmed} confirmed by the reviewer, ${review.uncheckable_failed} not confirmed).`
+  const head = `Checks: ${c.findings} findings, ${c.pass} PASS, ${c.uncheckable} UNCHECKABLE`
+  if (!c.uncheckable) return `${head}.`
+  const ids = [...new Set((check.uncheckable_lines || []).map((l) => (l.match(/\[([A-Z]{2}-\d+-\d+)\]/) || [])[1]).filter(Boolean))]
+  const which = ids.length ? ` (${ids.join(', ')})` : ''
+  return `${head}${which}. At review time the reviewer confirmed ${review.uncheckable_confirmed} UNCHECKABLE finding(s) against their sources and could not confirm ${review.uncheckable_failed}.`
+}
+
+function exportPrompt(check, review) {
+  const line = checksLine(check, review)
   return [
     `Task ${ID}: ${card.title}. Notes: ${P.notes}.`,
     `Write the covering note to ${P.work_dir}/covering_note.md: plain Markdown, at most 200 words, British spelling, no em dashes. Per spec section 9 it covers the sections completed, the 3 to 5 most important findings, the provisional formula IDs added, the glossary clashes found and the main gaps. End it with this line:\n${line}`,
@@ -263,7 +271,7 @@ function closeoutPrompt(check) {
   const stale = check.secondary_pass_lines || []
   if (stale.length) {
     parts.push(
-      `These findings are tagged [secondary], but their quotes and numbers now pass against the fetched text:\n${stale.join('\n')}\nFor each one: if the finding reports what its cited source itself says, remove [secondary] from the bullet and "secondary" from its log row's tags, and delete its S-anchored Gaps line; keep any real caveat on that line (for example "abstract only") as a plain Gaps line with no S anchor and no fetch claim. If it genuinely reports something second-hand (for example a primary study's number seen through a review), keep the tag and the S anchor and delete only stale fetch or timeout wording. List every finding ID you changed in changed.`,
+      `These findings are tagged [secondary], and their Gaps line says a source could not be fetched, but their quotes and numbers now pass against the fetched text:\n${stale.join('\n')}\nFor each one, decide whether the tag still applies. Keep [secondary], its log tag and its S anchor, and delete only the fetch or timeout wording from its Gaps line, when the cited source is a news or press release, media statement, commentary, magazine article, forum post, summary page or reader's notes, or when the finding reports a study, document or figure through another source (wording such as "X reports that study Y found", "as reported by" or "as tabulated by"). Otherwise, when the finding reports what its cited paper's own abstract or full text says, remove [secondary] from the bullet and "secondary" from its log row's tags, and delete its S-anchored Gaps line; keep any real caveat on that line (for example "abstract only") as a plain Gaps line with no S anchor and no fetch claim. When unsure, keep the tag. List every finding ID you changed in changed.`,
     )
   }
   parts.push(`Then rerun \`uv run hkb check ${ID}\` and return what is left.`)

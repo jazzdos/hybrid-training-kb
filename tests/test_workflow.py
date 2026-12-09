@@ -24,10 +24,11 @@ async function agent(prompt, opts) {
   if (label.startsWith('check') || label.startsWith('recheck')) {
     if ((scenario.null_labels || []).includes(label)) return null
     const failing = scenario.failing.includes(label)
+    const unch = (scenario.uncheckable || {})[label] || []
     return {
       fetch_exit: 0, fetch_summary: '', check_exit: failing ? 1 : 0,
-      counts: { fail: failing ? 1 : 0, warn: 0, findings: 3, pass: 3, uncheckable: 0, numbers_fail: 0 },
-      fail_lines: failing ? ['FAIL lint L1-title: x'] : [], uncheckable_lines: [],
+      counts: { fail: failing ? 1 : 0, warn: 0, findings: 3, pass: 3 - unch.length, uncheckable: unch.length, numbers_fail: 0 },
+      fail_lines: failing ? ['FAIL lint L1-title: x'] : [], uncheckable_lines: unch,
       secondary_pass_lines: (scenario.secondary_pass || {})[label] || [],
     }
   }
@@ -94,6 +95,7 @@ def run(
     verify_null: bool = False,
     secondary_pass: dict[str, list[str]] | None = None,
     null_labels: list[str] | None = None,
+    uncheckable: dict[str, list[str]] | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     script = tmp_path / "harness.mjs"
     script.write_text(wrapped() + HARNESS, encoding="utf-8")
@@ -110,6 +112,7 @@ def run(
         "verify_null": verify_null,
         "secondary_pass": secondary_pass or {},
         "null_labels": null_labels or [],
+        "uncheckable": uncheckable or {},
     }
     out = subprocess.run(
         [node(), str(script), json.dumps(scenario)], capture_output=True, text=True
@@ -361,3 +364,29 @@ def test_no_export_when_the_closeout_check_returns_null(tmp_path: Path) -> None:
 
 def test_check_prompt_collects_n5_lines() -> None:
     assert "N5-secondary-pass" in source() and "secondary_pass_lines" in source()
+
+
+def export_prompt(data: dict[str, Any]) -> str:
+    return next(str(c["prompt"]) for c in data["calls"] if c["label"] == "export")
+
+
+def test_checks_line_without_uncheckable_findings(tmp_path: Path) -> None:
+    _, data = run(tmp_path)
+    prompt = export_prompt(data)
+    assert "Checks: 3 findings, 3 PASS, 0 UNCHECKABLE.\n" in prompt + "\n"
+    assert "confirmed by the reviewer" not in prompt and "At review time" not in prompt
+
+
+def test_checks_line_names_the_uncheckable_findings(tmp_path: Path) -> None:
+    line = "INFO numbers N4-uncheckable line 9 [HV-1-02]: pmid:1 could not be fetched (error)"
+    _, data = run(tmp_path, uncheckable={"check:closeout": [line]})
+    prompt = export_prompt(data)
+    assert "Checks: 3 findings, 2 PASS, 1 UNCHECKABLE (HV-1-02)." in prompt
+    assert "At review time the reviewer confirmed 0 UNCHECKABLE finding(s)" in prompt
+
+
+def test_closeout_prompt_keeps_second_hand_tags(tmp_path: Path) -> None:
+    _, data = run(tmp_path, secondary_pass={"check:closeout": [N5_LINE]})
+    prompt = next(c["prompt"] for c in data["calls"] if c["label"] == "fix:closeout")
+    for phrase in ("press release", "through another source", "When unsure, keep the tag"):
+        assert phrase in prompt

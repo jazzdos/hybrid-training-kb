@@ -18,7 +18,11 @@ fixes, close the should-fix gaps, re-export, commit), then run the other
 12 tasks in batches of three. Checker tuning after batch 3
 (`docs/plans/2026-12-09-checker-tuning.md`): quote matching ignores PubMed
 sub/superscript markup, URL records back up PMID and DOI quotes, and a
-close-out step clears stale [secondary] tags before export.
+close-out step clears stale [secondary] tags before export. Close-out
+precision after batch 4 (`docs/plans/2026-12-10-closeout-precision.md`): N5
+flags a passing [secondary] finding only when its Gaps line blames a failed
+fetch, findings may close up a spaced minus, finding IDs are not read as
+numbers, and the covering note's Checks line comes from the final check.
 
 ## Hard rules
 
