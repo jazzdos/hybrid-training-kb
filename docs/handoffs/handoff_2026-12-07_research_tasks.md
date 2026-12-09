@@ -716,6 +716,6 @@ helpful (≤ 200 words):
 | NA | Adherence, tracking, phases | | ☑ |
 | SL | Sleep | | ☑ |
 | HV | Recovery monitoring thresholds | | ☑ |
-| ME | Stress and workload | | ☐ |
-| MH | Motivation and habits | | ☐ |
-| SO | Social connection | | ☐ |
+| ME | Stress and workload | | ☑ |
+| MH | Motivation and habits | | ☑ |
+| SO | Social connection | | ☑ |
