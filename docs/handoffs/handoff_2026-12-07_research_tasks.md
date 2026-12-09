@@ -712,9 +712,9 @@ helpful (≤ 200 words):
 | YG | Yoga and mobility routines | | ☑ |
 | NB | Energy and body composition | | ☑ |
 | NM | Macros, micros, supplements | | ☑ |
-| NT | Timing, fuelling, hydration | | ☐ |
-| NA | Adherence, tracking, phases | | ☐ |
-| SL | Sleep | | ☐ |
+| NT | Timing, fuelling, hydration | | ☑ |
+| NA | Adherence, tracking, phases | | ☑ |
+| SL | Sleep | | ☑ |
 | HV | Recovery monitoring thresholds | | ☑ |
 | ME | Stress and workload | | ☐ |
 | MH | Motivation and habits | | ☐ |
